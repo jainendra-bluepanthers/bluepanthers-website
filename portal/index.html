@@ -49,6 +49,7 @@ h1.t{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:22px 0 6px;color:va
 .kpi{padding:16px 20px;border-left:1px solid var(--line)}.kpi:first-child{border-left:0}
 .kpi span{font-size:12.5px;font-weight:600;color:var(--text);display:flex;gap:7px;align-items:center}.kpi i{width:8px;height:8px;border-radius:50%}
 .kpi b{display:block;font-size:32px;line-height:1.15;margin-top:6px;color:var(--navy)}
+.kpi .ksub{display:block;font-size:12px;color:var(--muted,#5b6b7b);margin-top:2px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .vc{padding:16px 18px;display:flex;flex-direction:column}
 .vc h2{font-size:16px;margin:0 0 6px}.vc p{color:var(--text);font-size:13px;margin:0 0 12px}
@@ -284,12 +285,14 @@ function vProgress(){
   const start=RANGE==='all'?first:addD(TODAY,-(+RANGE-1)),days=dayList(start,TODAY);
   const z={sent:0,followup:0,reply:0},at=(d,v)=>(byD.get(d)||{})[v]||z;
   const V=['cm','rm','eq'].map(v=>({k:v,n:NAME[v],c:VC[v]})),CW=innerWidth<700?360:560,CH=innerWidth<700?230:210;
-  // KPIs over the last 7 days and totals
-  const last7=dayList(addD(TODAY,-6),TODAY),sum=(D,f)=>D.reduce((a,d)=>a+f(d),0);
-  const sent7=sum(last7,d=>V.reduce((a,s)=>a+at(d,s.k).sent+at(d,s.k).followup,0)),rep7=sum(last7,d=>V.reduce((a,s)=>a+at(d,s.k).reply,0));
+  // KPIs follow the selected range (14 days, 30 days or all)
+  const sum=(D,f)=>D.reduce((a,d)=>a+f(d),0),lbl=RANGE==='all'?'to date':`last ${RANGE} days`;
+  const sentR=sum(days,d=>V.reduce((a,s)=>a+at(d,s.k).sent+at(d,s.k).followup,0)),repR=sum(days,d=>V.reduce((a,s)=>a+at(d,s.k).reply,0));
   let cq=0;const cum=new Map();dayList(A[0]?A[0].d:TODAY,TODAY).forEach(d=>{cq+=(byD.get(d)||{}).quotes||0;cum.set(d,cq)});
+  const qR=RANGE==='all'?cq:cq-(cum.get(addD(start,-1))||0);
   const qv=days.map(d=>cum.get(d)||0),pv=days.map(d=>(P.priced||[]).filter(x=>x<=d).length);
-  const k=[['Emails sent, last 7 days',sent7,'#07599b'],['Replies received, last 7 days',rep7,'#00a888'],['Quotes received to date',cq,'#c0743a'],['Equipment packages priced',`${(P.priced||[]).length}/${P.pkgTotal||'-'}`,'#092c46']];
+  const prR=(P.priced||[]).filter(x=>x>=start).length;
+  const k=[['Emails sent, '+lbl,sentR,'#07599b'],['Replies received, '+lbl,repR,'#00a888'],['Quotes received, '+lbl,qR,'#c0743a'],['Equipment packages priced',`${(P.priced||[]).length}/${P.pkgTotal||'-'}`,'#092c46',RANGE==='all'?'':`+${prR} in the ${lbl}`]];
   const out=stack('sent',days,V.map(s=>({...s,c:s.c})),(d,s)=>at(d,s.k).sent+at(d,s.k).followup,
     d=>tipBox(fmt(d),V.map(s=>[s.n,`${at(d,s.k).sent} new · ${at(d,s.k).followup} follow-up`,s.c])),CW,CH);
   const inn=stack('reply',days,V,(d,s)=>at(d,s.k).reply,d=>tipBox(fmt(d),V.map(s=>[s.n,at(d,s.k).reply,s.c])),CW,CH);
@@ -309,7 +312,7 @@ function vProgress(){
   const tbl=`<details class="tv"><summary>Show as a table</summary><div class="tw"><table><thead><tr><th>Date</th>${V.map(s=>`<th class="r">${esc(s.n)}: sent</th><th class="r">follow-ups</th><th class="r">replies</th>`).join('')}<th class="r">Quotes to date</th></tr></thead><tbody>${days.slice().reverse().map(d=>`<tr><td class="nw">${fmt(d)}</td>${V.map(s=>`<td class="r">${at(d,s.k).sent}</td><td class="r">${at(d,s.k).followup}</td><td class="r">${at(d,s.k).reply}</td>`).join('')}<td class="r">${cum.get(d)||0}</td></tr>`).join('')}</tbody></table></div></details>`;
   return `<div class="viz">
   <div class="tools card" style="margin-bottom:14px;border-bottom:1px solid var(--line)"><span style="font-weight:600;font-size:13px">Show</span><div class="seg" role="group" aria-label="Date range">${[['14','14 days'],['30','30 days'],['all','All']].map(([v,l])=>`<button type="button" data-range="${v}" class="${RANGE===v?'on':''}">${l}</button>`).join('')}</div><span class="ct">Hover a day for the numbers</span></div>
-  <div class="card kpis">${k.map(([l,n,c])=>`<div class="kpi"><span><i style="background:${c}"></i>${l}</span><b>${n}</b></div>`).join('')}</div>
+  <div class="card kpis">${k.map(([l,n,c,sub])=>`<div class="kpi"><span><i style="background:${c}"></i>${l}</span><b>${n}</b>${sub?`<small class="ksub">${esc(sub)}</small>`:''}</div>`).join('')}</div>
   <div class="pgrid">
     <section class="card chart"><h2>Emails sent per day</h2><p class="cap">New enquiries and follow-ups, by vertical.</p>${legend(V.map(s=>[s.n,s.c]))}${out}${tbl}</section>
     <section class="card chart"><h2>Replies received per day</h2><p class="cap">Any reply, acknowledgement or quote, by vertical.</p>${legend(V.map(s=>[s.n,s.c]))}${inn}</section>
