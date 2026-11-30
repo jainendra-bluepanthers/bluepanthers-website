@@ -200,7 +200,7 @@ const NAME={cm:'Contract manufacturing',rm:'Raw materials',eq:'Plant equipment'}
 const EYE={cm:'VERTICAL 1',rm:'VERTICAL 2',eq:'VERTICAL 3'};
 const VIEWS={overview:'Overview',progress:'Daily progress',cm:NAME.cm,rm:NAME.rm,eq:NAME.eq,dates:'Key dates'};
 const SUB={overview:'Where we are across the three verticals, read from our tracker sheets.',
-  cm:'Plants near Bangalore that can make our product in small batches until our own plant is ready.',
+  cm:'Food plants across India that can make our product on contract until our own plant is ready.',
   rm:'Suppliers for each raw material and the 25 kg bags, checked against our spec and priced delivered Bangalore.',
   eq:'RFQs for our own plant: who has quoted, what is pending, and how quotes compare with the budget.',
   dates:'Deadlines and follow-ups.',
@@ -213,7 +213,7 @@ let view='overview',F={q:'',st:''};
 
 function vOverview(){
   const all=[...S.cm.map(r=>({...r,v:'cm'})),...S.rm.map(r=>({...r,v:'rm'})),...S.eq.map(r=>({...r,v:'eq'}))];
-  const k=[['Plants in play (near Bangalore, trials)',S.cm.filter(r=>r.tier<3&&open(r)).length,'#07599b'],['Raw-material suppliers in play',S.rm.filter(open).length,'#2f7a4b'],['Equipment prices in hand',S.eq.filter(r=>r.priced).length,'#c0743a'],['Follow-ups due now',all.filter(isDue).length,'#b4462a']];
+  const k=[['Contract manufacturing plants in play',S.cm.filter(open).length,'#07599b'],['Raw-material suppliers in play',S.rm.filter(open).length,'#2f7a4b'],['Equipment prices in hand',S.eq.filter(r=>r.priced).length,'#c0743a'],['Follow-ups due now',all.filter(isDue).length,'#b4462a']];
   // Drafts waiting to be sent are grouped into one line per vertical and action; dated items follow.
   const G={};all.filter(r=>open(r)&&r.now).forEach(r=>{const g=G[r.v+'|'+r.act]=G[r.v+'|'+r.act]||{v:r.v,act:r.act,co:new Set()};g.co.add(r.co)});
   const nowRows=Object.values(G).map(g=>{const c=[...g.co];return `<div><span class="now">Now</span><div><b>${esc(g.act)}: ${c.length} ${c.length>1?'companies':'company'}</b><small>${esc(c.slice(0,4).join(', '))}${c.length>4?` and ${c.length-4} more`:''}</small></div><span class="chip">${esc(NAME[g.v])}</span></div>`});

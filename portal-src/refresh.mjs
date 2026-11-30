@@ -137,7 +137,9 @@ function stageOrder(listed, seen) {
 }
 
 // ---------------------------------------------------------------- vertical 1: contract manufacturers
-const TIERS = { 1: 'Near Bangalore: small runs', 2: 'Trial and process proving', 3: 'Backup: larger plants further away', 4: 'Not tiered yet' };
+const TIERS = { 1: 'Smaller toll dryers: small runs', 2: 'Trial and process proving', 3: 'Production-scale plants across India', 4: 'Not tiered yet' };
+// List order: production-scale plants first, then smaller toll dryers, trials, untiered.
+const TIER_ORDER = { 3: 0, 1: 1, 2: 2, 4: 3 };
 // Tier column: "1: ...", "2: ...", "3: ..." (older sheets used A = backup, B = near Bangalore, C = trial).
 function tierOf(v) {
   const s = str(v);
@@ -158,7 +160,7 @@ function buildCM(book) {
       stage: str(cell(r, c('Stage'))) || 'Identified', act: str(cell(r, c('Next action'))),
       due: toISO(cell(r, c('Due'))), owner: str(cell(r, c('Owner'))), notes: str(cell(r, c('Notes'))),
     };
-  }).sort((a, b) => a.tier - b.tier);
+  }).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
   const stages = stageOrder(book.options.Manufacturers?.Stage, rows.map(r => r.stage));
   // Small-batch sizing from the "Dryer sizing" tab, if its inputs are there.
   let note = '';
@@ -366,7 +368,7 @@ const tierN = n => cm.rows.filter(r => r.tier === n).length;
 const budget = eq.packages.reduce((a, p) => a + (p.budget || 0), 0);
 const mats = new Set(rm.rows.map(r => r.mat).filter(Boolean));
 const summary = {
-  cm: `${cm.rows.length} plants listed: ${tierN(1)} near Bangalore for small runs, ${tierN(2)} for trial runs, ${tierN(3)} as backup. `
+  cm: `${cm.rows.length} plants listed across India: ${tierN(3)} production-scale, ${tierN(1)} smaller toll dryers, ${tierN(2)} for trials and pilot runs. `
     + `${cm.rows.filter(r => open(r) && r.stage !== (cm.stages[0] || 'Identified')).length} contacted so far.`,
   rm: `${rm.rows.length} suppliers across ${mats.size} materials: ${rm.rows.filter(r => open(r) && !/^(identified|drafted)$/i.test(r.stage)).length} contacted, `
     + `${rm.rows.filter(r => r.quote).length} written quotes so far.`,

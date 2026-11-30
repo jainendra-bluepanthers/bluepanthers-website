@@ -36,7 +36,7 @@ so everyone left types a password again (their current one is fine) and removed 
 working once the refresh runs.
 
 ## What the page reads from each sheet
-- Contract manufacturer tracker, tab Manufacturers: Tier (1 near Bangalore, 2 trials, 3 backup),
+- Contract manufacturer tracker, tab Manufacturers: Tier (1 smaller toll dryers, 2 trials, 3 production-scale plants across India; shown production-scale first),
   Company, Location, Dryer capacity, Certifications, Stage, Next action, Due, Owner, Notes.
   Tab Dryer sizing gives the small-batch note.
 - Raw material tracker, tab Suppliers: Material, Supplier, Location, Type, Certifications,
