@@ -218,7 +218,8 @@ function buildEQ(book) {
     const price = num(c('Price ex-GST')), p1 = num(c('Phase 1'));
     // Due: an explicit "Next follow-up" column wins; else "reply by <date>" in the remarks; else 7 days after the last contact.
     let due = '', now = false;
-    const rb = remarks.match(/reply by\s+(\d{1,2}\s+[A-Za-z]{3,9}(?:\s+\d{4})?)/i);
+    // Remarks grow over time ("... reply by 30 Nov | ... reply by 5 Dec"): the latest "reply by" wins.
+    const rb = [...remarks.matchAll(/reply by\s+(\d{1,2}\s+[A-Za-z]{3,9}(?:\s+\d{4})?)/gi)].pop();
     if (/^(draft ready|follow-up drafted)$/.test(k)) now = true;
     else if (/^(rfq sent|follow-up sent)$/.test(k)) { const d = rb ? toISO(rb[1], last || TODAY) : ''; due = d && d > last ? d : addDays(last, 7); }
     else if (/^(clarification|quote received|shortlisted)$/.test(k)) due = addDays(last, 7);
