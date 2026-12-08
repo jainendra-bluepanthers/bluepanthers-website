@@ -24,18 +24,13 @@ COMPANY = "Blue Panthers Manufacturing Private Limited"
 EMAIL = "jainendra@bluepanthers.in"
 
 NAV = [
-    ("Products", None, [
-        ("All products", "/products/"),
-        ("Amla powder", "/products/amla/"),
-        ("Beetroot powder", "/products/beetroot/"),
-        ("Chia oil & protein", "/products/chia/"),
-        ("Moringa leaf powder", "/products/moringa/"),
-    ]),
     ("Plant & process", "/plant/", None),
-    ("Quality", "/quality/", None),
-    ("Sustainability", "/sustainability/", None),
+    ("U.S. FDA filing", "/consulting/us-fda/", None),
+    ("Process Authority", "/consulting/process-authority/", None),
     ("Company", None, [
         ("About", "/about/"),
+        ("Quality", "/quality/"),
+        ("Sustainability", "/sustainability/"),
         ("Team", "/team/"),
         ("Partner companies", "/partners/"),
         ("Contact", "/contact/"),
@@ -56,11 +51,6 @@ NAV = [
 
 FOOTER_COLS = [
     ("Manufacturing", [
-        ("Products", "/products/"),
-        ("Amla powder", "/products/amla/"),
-        ("Beetroot powder", "/products/beetroot/"),
-        ("Chia oil & protein", "/products/chia/"),
-        ("Moringa leaf powder", "/products/moringa/"),
         ("Plant & process", "/plant/"),
         ("Quality", "/quality/"),
         ("Sustainability", "/sustainability/"),
