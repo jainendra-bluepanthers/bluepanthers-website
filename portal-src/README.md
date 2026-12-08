@@ -15,7 +15,7 @@ The repository is public, so everything committed here is either generic code or
   read-only access (keyless, through Workload Identity Federation), runs `refresh.mjs` to read
   the sheets and rebuild `data.json`, and when something changed commits it and asks Render to
   deploy. It never needs a password.
-- Sheet ids live in the `PORTAL_SHEETS` repository secret: `{"cm": "...", "rm": "...", "eq": "...", "hlt": "..."}`.
+- Sheet ids live in the `PORTAL_SHEETS` repository secret: `{"cm": "...", "rm": "...", "eq": "...", "hlt": "...", "fda": "..."}` (`fda` is optional: without it the revenue vertical is simply hidden).
   Renaming a sheet or moving it to another folder is fine; ids do not change. If a sheet is
   replaced by a new file, update the secret and share the new file (view only) with the
   service account the workflow uses.
@@ -47,6 +47,8 @@ working once the refresh runs.
   Due dates are worked out: the "reply by" date in Remarks, else 7 days after the last contact;
   drafts not yet sent are due now. Add a "Next follow-up" or "Next action" column to set them yourself.
 - High level tracker, tabs Quotes in hand (equipment rows) and Key dates.
+- FDA exporter outreach tracker (vertical 4, revenue), tab Exporters: Company, Product for U.S., Contact, Stage, Needs,
+  Last contact, Next action, Due, Owner, Notes.
 
 ## Daily progress tab
 - Emails sent, replies received and quotes per day are rebuilt on every refresh from dates already in

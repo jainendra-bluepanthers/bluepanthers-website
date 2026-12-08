@@ -5,7 +5,7 @@
 //
 // Runs in GitHub Actions (.github/workflows/portal-refresh.yml) every 15 minutes.
 //   GOOGLE_ACCESS_TOKEN  read-only Sheets token (from keyless Workload Identity sign-in)
-//   PORTAL_SHEETS        JSON {"cm": id, "rm": id, "eq": id, "hlt": id} (repository secret)
+//   PORTAL_SHEETS        JSON {"cm": id, "rm": id, "eq": id, "hlt": id, "fda": id} (repository secret; fda optional)
 // Local test without Google:  node portal-src/refresh.mjs --fixture sheets.json [--print]
 //
 // The repository is public: this file must stay generic. Names, prices and specs only ever
@@ -31,9 +31,12 @@ const TABS = {
   rm: ['Suppliers', 'Spec limits', 'Requirement & cost'],
   eq: ['Suppliers & RFQ', 'Equipment List'],
   hlt: ['Quotes in hand', 'Key dates'],
+  fda: ['Exporters'],
 };
+// Sheets that may be missing from PORTAL_SHEETS without failing the refresh.
+const OPTIONAL = new Set(['fda']);
 // Columns whose dropdown order sets the stage order (header name per tab).
-const STAGE_COL = { cm: ['Manufacturers', 'Stage'], rm: ['Suppliers', 'Stage'], eq: ['Suppliers & RFQ', 'Status'] };
+const STAGE_COL = { cm: ['Manufacturers', 'Stage'], rm: ['Suppliers', 'Stage'], eq: ['Suppliers & RFQ', 'Status'], fda: ['Exporters', 'Stage'] };
 
 // ---------------------------------------------------------------- reading
 let SHEETS = {};
@@ -132,7 +135,7 @@ const maxISO = (...a) => a.filter(Boolean).sort().pop() || '';
 function stageOrder(listed, seen) {
   const out = [...(listed || [])];
   for (const s of seen) if (s && !out.includes(s)) out.push(s);
-  const last = out.filter(s => /^(rejected|no response)$/i.test(s));
+  const last = out.filter(s => /^(rejected|no response|not interested)$/i.test(s));
   return [...out.filter(s => !last.includes(s)), ...last];
 }
 
@@ -253,6 +256,21 @@ function buildEQ(book) {
   return { rows, stages, packages };
 }
 
+// ---------------------------------------------------------------- vertical 4: revenue (FDA filing and Process Authority outreach)
+function buildFDA(book) {
+  const t = table(book.tabs.Exporters || [], ['Company', 'Stage']);
+  const rows = !t ? [] : t.body.filter(r => str(cell(r, t.col('Company')))).map(r => {
+    const c = n => cell(r, t.col(n));
+    return {
+      co: str(c('Company')), prod: str(c('Product for U.S.')), contact: str(c('Contact')),
+      stage: str(c('Stage')) || 'Not contacted', needs: str(c('Needs')), last: toISO(c('Last contact')),
+      act: str(c('Next action')), due: toISO(c('Due')), owner: str(c('Owner')), notes: str(c('Notes')),
+    };
+  });
+  const stages = stageOrder(book.options.Exporters?.Stage, rows.map(r => r.stage));
+  return { rows, stages };
+}
+
 // ---------------------------------------------------------------- overview sheet: quotes in hand, key dates
 function buildHLT(book) {
   const qt = table(book.tabs['Quotes in hand'] || [], ['Vertical', 'Item', 'Company']);
@@ -309,7 +327,7 @@ function buildProgress(raw) {
     }
   }
   const days = new Map();
-  const day = d => { if (!days.has(d)) days.set(d, { d, cm: { sent: 0, followup: 0, reply: 0 }, rm: { sent: 0, followup: 0, reply: 0 }, eq: { sent: 0, followup: 0, reply: 0 }, quotes: 0 }); return days.get(d); };
+  const day = d => { if (!days.has(d)) days.set(d, { d, cm: { sent: 0, followup: 0, reply: 0 }, rm: { sent: 0, followup: 0, reply: 0 }, eq: { sent: 0, followup: 0, reply: 0 }, fda: { sent: 0, followup: 0, reply: 0 }, quotes: 0 }); return days.get(d); };
   for (const e of ev) { const x = day(e.d); x[e.v][e.k] += 1; if (e.quote) x.quotes += 1; }
   return [...days.values()].sort((a, b) => a.d.localeCompare(b.d));
 }
@@ -331,13 +349,15 @@ const books = {};
 if (FIXTURE) Object.assign(books, JSON.parse(readFileSync(FIXTURE, 'utf8')));
 else {
   for (const k of Object.keys(TABS)) {
-    try { books[k] = await readBook(k); } catch (e) { fail(`Could not read the "${k}" sheet: ${e.message}`); }
+    if (OPTIONAL.has(k) && !SHEETS[k]) { log(`note: no sheet id for optional "${k}"`); continue; }
+    try { books[k] = await readBook(k); } catch (e) { if (OPTIONAL.has(k)) log(`warning: could not read optional "${k}" sheet`); else fail(`Could not read the "${k}" sheet: ${e.message}`); }
   }
 }
 const cm = buildCM(books.cm || { tabs: {}, options: {} });
 const rm = buildRM(books.rm || { tabs: {}, options: {} });
 const eq = buildEQ(books.eq || { tabs: {}, options: {} });
 const hl = buildHLT(books.hlt || { tabs: {}, options: {} });
+const fda = buildFDA(books.fda || { tabs: {}, options: {} });
 if (!cm.rows.length && !rm.rows.length && !eq.rows.length) fail('No rows found in any tracker: not publishing an empty portal.');
 
 // Raw dated activity per company for the progress charts.
@@ -346,10 +366,11 @@ for (const [v, key, tab, must, textCols] of [
   ['cm', 'cm', 'Manufacturers', ['Company', 'Stage'], ['Next action', 'Notes']],
   ['rm', 'rm', 'Suppliers', ['Material', 'Supplier', 'Stage'], ['Next action', 'Notes']],
   ['eq', 'eq', 'Suppliers & RFQ', ['Pkg', 'Supplier', 'Status'], ['Remarks', 'Next action']],
+  ['fda', 'fda', 'Exporters', ['Company', 'Stage'], ['Next action', 'Notes']],
 ]) {
   const t = table(books[key]?.tabs?.[tab] || [], must);
   if (!t) continue;
-  const coCol = v === 'cm' ? 'Company' : 'Supplier';
+  const coCol = v === 'cm' || v === 'fda' ? 'Company' : 'Supplier';
   for (const r of t.body) {
     const co = str(cell(r, t.col(coCol))); if (!co) continue;
     const cols = v !== 'eq' ? [] : [
@@ -357,7 +378,7 @@ for (const [v, key, tab, must, textCols] of [
       { d: toISO(cell(r, t.col('Follow-up'))), k: 'followup', quote: false },
       { d: toISO(cell(r, t.col('Quote received'))), k: 'reply', quote: true },
     ].filter(e => e.d);
-    raw.push({ v, co: v === 'rm' ? `${co}|${str(cell(r, t.col('Material')))}` : `${co}|${str(cell(r, t.col('Pkg')))}`,
+    raw.push({ v, co: v === 'rm' ? `${co}|${str(cell(r, t.col('Material')))}` : v === 'fda' ? co : `${co}|${str(cell(r, t.col('Pkg')))}`,
       texts: textCols.map(c => (t.col(c) >= 0 ? str(cell(r, t.col(c))) : '')), cols });
   }
 }
@@ -375,12 +396,14 @@ const summary = {
     + `${rm.rows.filter(r => r.quote).length} written quotes so far.`,
   eq: `${eq.rows.length} suppliers across ${eq.packages.length} packages: ${eq.rows.filter(r => r.sent).length} RFQs sent, `
     + `${eq.rows.filter(r => r.priced).length} prices in hand.${budget ? ` Budget ₹${(budget / 100).toFixed(2)} Cr ex-GST.` : ''}`,
+  fda: `${fda.rows.length} food exporters on the list: ${fda.rows.filter(r => !/^(not contacted|drafted)$/i.test(r.stage)).length} emailed, `
+    + `${fda.rows.filter(r => /^(replied|call booked|scoping|proposal sent|won)$/i.test(r.stage)).length} in conversation, ${fda.rows.filter(r => /^won$/i.test(r.stage)).length} won.`,
 };
 const links = FIXTURE ? {} : Object.fromEntries(Object.entries(SHEETS).map(([k, id]) => [k, `https://docs.google.com/spreadsheets/d/${id}/edit`]));
 
 const status = {
-  cm: cm.rows, rm: rm.rows, eq: eq.rows, packages: eq.packages, quotes: hl.quotes, key: hl.key,
-  stages: { cm: cm.stages, rm: rm.stages, eq: eq.stages }, notes: { cm: cm.note, rm: rm.cost }, spec: rm.spec,
+  cm: cm.rows, rm: rm.rows, eq: eq.rows, fda: fda.rows, packages: eq.packages, quotes: hl.quotes, key: hl.key,
+  stages: { cm: cm.stages, rm: rm.stages, eq: eq.stages, fda: fda.stages }, notes: { cm: cm.note, rm: rm.cost }, spec: rm.spec,
   summary, links,
   progress: { activity, priced: pricedDates, pkgTotal: eq.packages.length },
 };
@@ -389,7 +412,7 @@ const h = sha256hex(JSON.stringify(status));
 // Daily stage snapshot for the funnel chart. Past snapshots cannot be rebuilt from the sheets, so
 // each day's counts are kept in portal/history.json, encrypted for the team like data.json.
 const countBy = R => R.reduce((a, r) => ((a[r.stage] = (a[r.stage] || 0) + 1), a), {});
-const snapshot = { d: TODAY, cm: countBy(cm.rows), rm: countBy(rm.rows), eq: countBy(eq.rows) };
+const snapshot = { d: TODAY, cm: countBy(cm.rows), rm: countBy(rm.rows), eq: countBy(eq.rows), fda: countBy(fda.rows) };
 const HIST = process.env.PORTAL_HISTORY_FILE || join(ROOT, 'portal', 'history.json');
 function writeHistory(keys) {
   const hist = existsSync(HIST) ? JSON.parse(readFileSync(HIST, 'utf8')) : { v: 1, days: [] };
@@ -399,7 +422,7 @@ function writeHistory(keys) {
 }
 
 if (argv.includes('--print')) { console.log(JSON.stringify(status, null, 1)); process.exit(0); }
-log(`Read ${Object.keys(books).length} sheets: ${cm.rows.length} + ${rm.rows.length} + ${eq.rows.length} rows.`);
+log(`Read ${Object.keys(books).length} sheets: ${cm.rows.length} + ${rm.rows.length} + ${eq.rows.length} + ${fda.rows.length} rows.`);
 if (!existsSync(KEYS)) { console.log('::warning::No logins yet (portal/keys.json): run portal-src/setup-logins.mjs. Nothing published.'); process.exit(0); }
 const keys = JSON.parse(readFileSync(KEYS, 'utf8'));
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
