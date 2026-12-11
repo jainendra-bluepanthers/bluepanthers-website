@@ -73,7 +73,7 @@ td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
 td b{color:var(--ink)}td small{display:block;color:var(--muted)}
 .r{text-align:right}.nw{white-space:nowrap}
 .chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--tint);color:var(--text);white-space:nowrap}
-.c-good{background:#dff0e2;color:var(--green)}.c-talk{background:#efe6f3;color:#7e4f91}.c-wait{background:#e2edf6;color:var(--blue)}.c-draft{background:#f6ecd9;color:#8a6a2b}.c-no{background:#efefec;color:#8a8c86;text-decoration:line-through}
+.c-good{background:#dff0e2;color:var(--green)}.c-win{background:#1f6f43;color:#fff}.c-chase{background:#fbe3dc;color:var(--late)}.c-talk{background:#efe6f3;color:#7e4f91}.c-wait{background:#e2edf6;color:var(--blue)}.c-draft{background:#f6ecd9;color:#8a6a2b}.c-no{background:#efefec;color:#8a8c86;text-decoration:line-through}
 .tier{font-size:11px;color:var(--muted);text-transform:none}
 .grouprow td{background:var(--bg);font-weight:700;color:var(--navy);font-size:12.5px}
 .note{font-size:12.5px;color:var(--muted);padding:10px 14px}
@@ -99,6 +99,14 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--blue);padding:6px
 details.tv table{margin-top:6px;font-size:12px}details.tv td,details.tv th{padding:5px 8px}
 .empty{color:var(--muted);font-size:13px;padding:24px 0;text-align:center}
 @media(max-width:1000px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.kpis.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.win{background:linear-gradient(90deg,#e7f4ec,#fff);border:1px solid #bfe0cb;border-radius:8px;padding:12px 18px;margin-bottom:14px}
+.win h2{font-size:12px;letter-spacing:.08em;color:var(--green);margin:0 0 6px}.win div{font-size:14px;padding:2px 0}.win small{color:var(--muted)}
+.sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--tint);margin:4px 0 8px}.sbar i{display:block;height:100%}
+.slg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--text);margin-bottom:8px}.slg span{display:inline-flex;align-items:center;gap:5px}.slg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:4px 0 6px}.facts dt{color:var(--muted)}.facts dd{margin:0;color:var(--ink)}
+.act td{font-size:12.5px}.act td:first-child{width:28%}
+@media(max-width:1000px){.kpis.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.three,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.nav{display:flex;overflow-x:auto;gap:4px}.nav a{flex:none}.grp,.foot small{display:none}.foot{margin-top:6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
@@ -190,9 +198,19 @@ const fmt=s=>{if(!s)return '';const p=s.split('-');return (+p[2])+' '+MON[+p[1]-
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
 let TODAY=today();
-const open=r=>!/^(Rejected|No response|Not interested)$/i.test(r.stage);
-const isDue=r=>open(r)&&(r.now||(r.due&&r.due<=TODAY));
-const due=r=>r.now?'<span class="now">Now</span>':r.due?`<span class="nw ${open(r)&&r.due<TODAY?'late':''}">${fmt(r.due)}</span>`:'<span style="color:var(--muted)">-</span>';
+const STATE={win:['Win','c-win','#1f6f43'],priced:['Price in hand','c-good','#5fae7d'],talking:['In conversation','c-talk','#7e4f91'],chase:['Chase now','c-chase','#b4462a'],waiting:['Waiting for reply','c-wait','#07599b'],todo:['To contact','c-draft','#d6b56f'],closed:['Closed','c-no','#c3c9cd']};
+const SORDER=['win','priced','talking','chase','waiting','todo','closed'];
+const stOf=r=>STATE[r.state]?r.state:(/^(Rejected|No response|Not interested)$/i.test(r.stage)?'closed':'todo');
+const open=r=>stOf(r)!=='closed';
+const live=s=>['talking','priced','win'].includes(s);
+const isDue=r=>open(r)&&(stOf(r)==='chase'||r.now||(live(stOf(r))&&r.due&&r.due<=TODAY));
+const stChip=r=>`<span class="chip ${STATE[stOf(r)][1]}">${STATE[stOf(r)][0]}</span><small>${r.auto?'No response after 2 follow-ups':esc(r.stage)}</small>`;
+const ago=d=>{if(!d)return '';const n=Math.round((Date.parse(TODAY)-Date.parse(d))/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'};
+const touch=r=>r.sentN?`${r.sentN} email${r.sentN>1?'s':''}<small>Last sent ${fmt(r.lastOut)}${r.lastIn?` · reply ${fmt(r.lastIn)}`:' · no reply yet'}</small>`:'<span style="color:var(--muted)">Not contacted</span>';
+const SHORT={cm:'CM',rm:'RM',eq:'Equipment',fda:'FDA'};
+const rankS=r=>SORDER.indexOf(stOf(r));
+const byState=(a,b)=>rankS(a)-rankS(b)||((a.due||'9').localeCompare(b.due||'9'));
+const due=r=>!open(r)?'<span style="color:var(--muted)">-</span>':r.now?'<span class="now">Now</span>':stOf(r)==='chase'?'<span class="late">Now</span>':stOf(r)==='waiting'&&r.chaseDue?`<span class="nw">${fmt(r.chaseDue)}</span>`:r.due?`<span class="nw ${open(r)&&r.due<TODAY?'late':''}">${fmt(r.due)}</span>`:'<span style="color:var(--muted)">-</span>';
 const cls=s=>/Quote received|Quoted|Approved|Contracted|Negotiated|Sample approved|Shortlisted|Ordered/.test(s)?'c-good':/discussion|Capability|NDA|Trial|Sample received|Clarification/.test(s)?'c-talk':/sent|Contacted/.test(s)?'c-wait':/raft/.test(s)?'c-draft':/Rejected|No response|Not interested/.test(s)?'c-no':/Won/.test(s)?'c-good':/Replied|Call booked|Scoping|Proposal/.test(s)?'c-talk':'';
 const cert=c=>!c||/^(Ask|Unknown|n\/a)$/i.test(c)?'<span style="color:var(--muted)">Not known yet</span>':esc(c);
 const chip=s=>`<span class="chip ${cls(s)}">${esc(s)}</span>`;
@@ -200,13 +218,13 @@ const NAME={cm:'Contract manufacturing',rm:'Raw materials',eq:'Plant equipment',
 const VS=()=>['cm','rm','eq'].concat(S&&S.fda?['fda']:[]);
 const ALL=()=>VS().flatMap(v=>(S[v]||[]).map(r=>({...r,v})));
 const EYE={cm:'VERTICAL 1',rm:'VERTICAL 2',eq:'VERTICAL 3',fda:'VERTICAL 4'};
-const VIEWS={overview:'Overview',progress:'Daily progress',cm:NAME.cm,rm:NAME.rm,eq:NAME.eq,fda:NAME.fda,dates:'Key dates'};
+const VIEWS={overview:'Overview',progress:'Daily progress',cm:NAME.cm,rm:NAME.rm,eq:NAME.eq,fda:NAME.fda,dates:'Action list'};
 const SUB={overview:'Where we are across our verticals, read from our tracker sheets.',
   fda:'Indian food exporters we are approaching for U.S. FDA facility registration, process filings and Process Authority work.',
   cm:'Food plants across India that can make our product on contract until our own plant is ready.',
   rm:'Suppliers for each raw material and the 25 kg bags, checked against our spec and priced delivered Bangalore.',
   eq:'RFQs for our own plant: who has quoted, what is pending, and how quotes compare with the budget.',
-  dates:'Deadlines and follow-ups.',
+  dates:'Everything that needs a follow-up, everyone we are waiting on, and the key dates.',
   progress:'Day by day: emails out, replies in, quotes in hand and how each pipeline is moving. Built from the dates written in the tracker sheets.'};
 const stg=v=>S.stages&&S.stages[v]&&S.stages[v].length?S.stages[v]:[...new Set(S[v].map(r=>r.stage))];
 function bars(v){const R=S[v],c=s=>R.filter(r=>r.stage===s).length,max=Math.max(1,...stg(v).map(c));
@@ -214,45 +232,74 @@ function bars(v){const R=S[v],c=s=>R.filter(r=>r.stage===s).length,max=Math.max(
 const sheet=v=>S.links&&S.links[v]?` · <a href="${esc(S.links[v])}" target="_blank" rel="noopener">Open the tracker</a>`:'';
 let view='overview',F={q:'',st:''};
 
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function vsum(v){const R=S[v]||[],n=f=>R.filter(f).length,st=x=>n(r=>stOf(r)===x);
+  const contacted=n(r=>r.sentN>0||!['todo'].includes(stOf(r))),replied=n(r=>!!r.lastIn||live(stOf(r)));
+  if(v==='cm')return `${R.length} plants listed · ${contacted} contacted · ${replied} replied · ${st('win')} trial or approved · ${st('closed')} closed.`;
+  if(v==='rm')return `${R.length} suppliers across ${new Set(R.map(r=>r.mat)).size} materials · ${contacted} contacted · ${replied} replied · ${pl(n(r=>r.quote),'written quote')}.`;
+  if(v==='eq'){const P=S.packages||[];return `${pl(R.length,'supplier')} for ${pl(P.length,'package')} · ${contacted} contacted · ${pl(n(r=>r.priced),'price')} in hand · ${P.filter(p=>p.priced).length} of ${P.length} packages priced.`}
+  return `${R.length} exporters · ${contacted} emailed · ${replied} replied · ${n(r=>/^won$/i.test(r.stage))} won.`}
+function sbar(v){const R=S[v]||[],c=x=>R.filter(r=>stOf(r)===x).length,T=Math.max(1,R.length);
+  return `<div class="sbar" role="img" aria-label="Status mix">${SORDER.map(x=>c(x)?`<i style="width:${c(x)/T*100}%;background:${STATE[x][2]}" title="${STATE[x][0]}: ${c(x)}"></i>`:'').join('')}</div><div class="slg">${SORDER.filter(c).map(x=>`<span><i style="background:${STATE[x][2]}"></i>${STATE[x][0]} ${c(x)}</span>`).join('')}</div>`}
+function vfacts(v){const R=S[v]||[],last=R.filter(r=>r.lastIn).sort((a,b)=>b.lastIn.localeCompare(a.lastIn))[0];const f=[];
+  const wins=R.filter(r=>stOf(r)==='win');if(wins.length)f.push(['Wins',wins.map(r=>`${r.co} (${r.stage})`).join(', ')]);
+  if(v==='rm'){const M=[...new Set(R.map(r=>r.mat))];f.push(['Quotes',M.map(m=>{const q=R.filter(r=>r.mat===m&&r.quote);return `${m}: ${q.length?q.map(r=>r.co.split(' ')[0]+' '+r.quote.split(';')[0]).join(', '):'none yet'}`}).join(' · ')])}
+  if(v==='eq'){const P=(S.packages||[]).filter(p=>p.low!=null);if(P.length)f.push(['Lowest quotes',P.slice(0,4).map(p=>`${p.k} ₹${p.low} L`).join(' · ')+(P.length>4?` +${P.length-4} more`:'')])}
+  if(last)f.push(['Latest reply',`${last.co}, ${fmt(last.lastIn)}${last.inNote?' — '+last.inNote.replace(/^\d{1,2} \w{3}: /,''):''}`]);
+  const ch=R.filter(r=>stOf(r)==='chase').length,wt=R.filter(r=>stOf(r)==='waiting').length;f.push(['Follow-up',`${ch} to chase now · ${wt} waiting for a reply`]);
+  return `<dl class="facts">${f.map(([k,x])=>`<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`}
+function actRows(L){return L.map(r=>`<tr><td><b>${esc(r.co)}</b><small>${esc(NAME[r.v])}${r.pkg?' · '+esc(r.pkg):r.mat?' · '+esc(r.mat):''}</small></td><td>${stOf(r)==='closed'?`<span style="color:var(--muted)">${esc(r.why||'Closed')}</span>`:stOf(r)==='chase'?`<b class="late">${esc(r.why)}</b><small>Call, or one last email</small>`:r.now?`<b>${esc(r.act)}</b><small>Draft waiting in Gmail</small>`:`<b>${esc(r.act).slice(0,180)}</b>`}</td><td>${touch(r)}</td><td class="nw">${due(r)}</td></tr>`).join('')}
+const needsAction=()=>ALL().filter(isDue).sort((a,b)=>(stOf(a)==='chase'?0:1)-(stOf(b)==='chase'?0:1)||(b.silent||0)-(a.silent||0)||(a.due||'').localeCompare(b.due||''));
 function vOverview(){
-  const all=ALL();
-  const k=[['Contract manufacturing plants in play',S.cm.filter(open).length,'#07599b'],['Raw-material suppliers in play',S.rm.filter(open).length,'#2f7a4b'],['Equipment prices in hand',S.eq.filter(r=>r.priced).length,'#c0743a'],...(S.fda?[['Exporters in conversation',S.fda.filter(r=>/^(Replied|Call booked|Scoping|Proposal sent|Won)$/i.test(r.stage)).length,'#6b4fa3']]:[]),['Follow-ups due now',all.filter(isDue).length,'#b4462a']];
-  // Drafts waiting to be sent are grouped into one line per vertical and action; dated items follow.
-  const G={};all.filter(r=>open(r)&&r.now).forEach(r=>{const g=G[r.v+'|'+r.act]=G[r.v+'|'+r.act]||{v:r.v,act:r.act,co:new Set()};g.co.add(r.co)});
-  const nowRows=Object.values(G).map(g=>{const c=[...g.co];return `<div><span class="now">Now</span><div><b>${esc(g.act)}: ${c.length} ${c.length>1?'companies':'company'}</b><small>${esc(c.slice(0,4).join(', '))}${c.length>4?` and ${c.length-4} more`:''}</small></div><span class="chip">${esc(NAME[g.v])}</span></div>`});
-  const up=all.filter(r=>open(r)&&!r.now&&r.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,Math.max(6,12-nowRows.length));
-  return `<div class="card kpis">${k.map(([l,n,c])=>`<div class="kpi"><span><i style="background:${c}"></i>${l}</span><b>${n}</b></div>`).join('')}</div>
-  <div class="three${VS().length>3?' four':''}">${VS().map(v=>`<section class="card vc"><div class="ey">${EYE[v]}</div><h2>${NAME[v]}</h2><p>${esc(S.summary[v])}</p>${bars(v)}<span class="go"><a href="#${v}">Open the list</a>${sheet(v)}</span></section>`).join('')}</div>
-  <div class="two"><section class="card"><div class="ch"><h2>Next follow-ups</h2><a href="#dates" style="font-size:12.5px">Key dates</a></div><div class="list">${nowRows.join('')+up.map(r=>`<div>${due(r)}<div><b>${esc(r.co)}</b><small>${esc(r.act)}</small></div><span class="chip">${esc(NAME[r.v])}</span></div>`).join('')||'<div><span></span><div>Nothing scheduled.</div><span></span></div>'}</div></section>
-  <section class="card"><div class="ch"><h2>Key dates</h2></div>${keyList(S.key.slice(0,6))}</section></div>`;
+  const all=ALL(),cnt=f=>all.filter(f).length,act=needsAction();
+  const chase=act.filter(r=>stOf(r)==='chase').length,drafts=act.filter(r=>r.now).length,dl=act.length-chase-drafts;
+  const waiting=all.filter(r=>stOf(r)==='waiting').sort((a,b)=>(a.chaseDue||'9').localeCompare(b.chaseDue||'9'));
+  const wins=all.filter(r=>stOf(r)==='win'),priced=all.filter(r=>stOf(r)==='priced');
+  const closedNR=cnt(r=>stOf(r)==='closed'&&(r.auto||/no response/i.test(r.stage)));
+  const k=[['Needs action now',act.length,'#b4462a',`${chase} to chase · ${dl} with deadlines${drafts?` · ${drafts} drafts`:''}`],
+    ['Waiting for replies',waiting.length,'#07599b',waiting.length?`next reply due ${fmt(waiting[0].chaseDue)}`:'none'],
+    ['In conversation',cnt(r=>['talking','win'].includes(stOf(r))),'#7e4f91',`${wins.length} win${wins.length===1?'':'s'} so far`],
+    ['Prices in hand',priced.length,'#2f7a4b',VS().map(v=>`${SHORT[v]} ${priced.filter(r=>r.v===v).length}`).join(' · ')],
+    ['Closed, no response',closedNR,'#8a8c86','no reply after 2 follow-ups']];
+  const recent=all.filter(r=>r.lastIn&&r.lastIn>=addD(TODAY,-7)).sort((a,b)=>b.lastIn.localeCompare(a.lastIn));
+  return `${wins.length?`<section class="win"><h2>MILESTONES</h2>${wins.map(r=>`<div><b>${esc(r.co)}</b> · ${esc(r.stage)} <small>(${esc(NAME[r.v])}${r.lastIn?`, last reply ${fmt(r.lastIn)}`:''})</small></div>`).join('')}</section>`:''}
+  <div class="card kpis five">${k.map(([l,n,c,sub])=>`<div class="kpi"><span><i style="background:${c}"></i>${l}</span><b>${n}</b><small class="ksub">${esc(sub)}</small></div>`).join('')}</div>
+  <section class="card" style="margin-bottom:16px"><div class="ch"><h2>Needs action now</h2><a href="#dates" style="font-size:12.5px">Full action list</a></div>
+  ${act.length?`<div class="tw"><table class="act"><thead><tr><th>Who</th><th>What to do</th><th>Emails so far</th><th>Due</th></tr></thead><tbody>${actRows(act.slice(0,12))}</tbody></table></div>${act.length>12?`<div class="note"><a href="#dates">${act.length-12} more in the action list</a></div>`:''}`:'<div class="note">Nothing needs action today.</div>'}
+  <div class="note">Chase = no reply 5 days after our last email. After two follow-ups with no reply a company is closed as "No response" and drops off this list.</div></section>
+  <div class="three${VS().length>3?' four':''}">${VS().map(v=>`<section class="card vc"><div class="ey">${EYE[v]}</div><h2>${NAME[v]}</h2><p>${esc(vsum(v))}</p>${sbar(v)}${vfacts(v)}<span class="go"><a href="#${v}">Open the list</a>${sheet(v)}</span></section>`).join('')}</div>
+  <div class="two"><section class="card"><div class="ch"><h2>Replies in the last 7 days</h2></div><div class="list">${recent.map(r=>`<div><span>${fmt(r.lastIn)}</span><div><b>${esc(r.co)}</b><small>${esc(r.inNote||r.stage)}</small></div><span class="chip">${esc(SHORT[r.v])}</span></div>`).join('')||'<div><span></span><div>No replies in the last 7 days.</div><span></span></div>'}</div></section>
+  <section class="card"><div class="ch"><h2>Key dates</h2></div>${keyList(S.key.filter(k=>!k.d||k.d>=addD(TODAY,-1)).slice(0,8))}</section></div>`;
 }
 const keyList=K=>`<div class="list">${K.map(k=>`<div><span class="${k.d&&k.d<TODAY?'late':''}">${esc(k.label)||fmt(k.d)}</span><div>${esc(k.s)}<small>${esc(k.v)}</small></div><span></span></div>`).join('')||'<div><span></span><div>No dates listed.</div><span></span></div>'}</div>`;
 function tools(v,extra){return `<div class="tools"><input id="q" type="search" placeholder="Search company, note, next action" value="${esc(F.q)}" aria-label="Search">
-  <select id="st" aria-label="Stage"><option value="">All stages</option>${stg(v).map(s=>`<option ${F.st===s?'selected':''}>${esc(s)}</option>`).join('')}</select>${extra||''}<span class="ct" id="ct"></span></div>`}
-function filt(R){const q=F.q.toLowerCase();return R.filter(r=>(!F.st||r.stage===F.st)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)))}
+  <select id="ss" aria-label="Status"><option value="">All statuses</option>${SORDER.map(x=>{const n=(S[v]||[]).filter(r=>stOf(r)===x).length;return n?`<option value="${x}" ${F.ss===x?'selected':''}>${STATE[x][0]} (${n})</option>`:''}).join('')}</select><select id="st" aria-label="Stage"><option value="">All stages</option>${stg(v).map(s=>`<option ${F.st===s?'selected':''}>${esc(s)}</option>`).join('')}</select>${extra||''}<span class="ct" id="ct"></span></div>`}
+function filt(R){const q=F.q.toLowerCase();return R.filter(r=>(!F.ss||stOf(r)===F.ss)&&(!F.st||r.stage===F.st)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)))}
 function vCM(){return `<section class="card">${tools('cm')}<div class="tw" id="tb"></div>${S.notes&&S.notes.cm?`<div class="note">${esc(S.notes.cm)}</div>`:''}</section>`}
-function tCM(){const R=filt(S.cm);let h='',last=0;
+function tCM(){const R=filt(S.cm).slice().sort((a,b)=>a.tier===b.tier?byState(a,b):0);let h='',last=0;
   for(const r of R){if(r.tier!==last){last=r.tier;h+=`<tr class="grouprow"><td colspan="6">${esc(r.tierName)}</td></tr>`}
-    h+=`<tr><td><b>${esc(r.co)}</b><small>${esc(r.loc)}</small></td><td>${esc(r.cap)||'<span style="color:var(--muted)">Not known yet</span>'}<small>${cert(r.cert)}</small></td><td>${chip(r.stage)}</td><td>${esc(r.act)}${r.notes?`<small>${esc(r.notes)}</small>`:''}</td><td class="nw">${due(r)}</td><td>${esc(r.owner)}</td></tr>`}
-  return [R.length,`<table><thead><tr><th>Manufacturer</th><th>Dryer / certifications</th><th>Stage</th><th>Next action</th><th>Due</th><th>Owner</th></tr></thead><tbody>${h}</tbody></table>`]}
+    h+=`<tr><td><b>${esc(r.co)}</b><small>${esc(r.loc)}</small></td><td>${esc(r.cap)||'<span style="color:var(--muted)">Not known yet</span>'}<small>${cert(r.cert)}</small></td><td>${stChip(r)}</td><td>${touch(r)}</td><td>${stOf(r)==='closed'?`<span style="color:var(--muted)">${esc(r.why||'Closed')}</span>`:stOf(r)==='chase'?`<b class="late">${esc(r.why)}</b><small>${esc(r.act)}</small>`:esc(r.act)}${r.inNote?`<small>Last reply: ${esc(r.inNote)}</small>`:''}</td><td class="nw">${due(r)}</td></tr>`}
+  return [R.length,`<table><thead><tr><th>Manufacturer</th><th>Dryer / certifications</th><th>Status</th><th>Emails</th><th>Next action</th><th>Due</th></tr></thead><tbody>${h}</tbody></table>`]}
 function vRM(){const N=S.notes&&S.notes.rm||[];
   return `<section class="card">${tools('rm',`<select id="mt" aria-label="Material"><option value="">All materials</option>${[...new Set(S.rm.map(r=>r.mat))].map(m=>`<option ${F.mt===m?'selected':''}>${esc(m)}</option>`).join('')}</select>`)}<div class="tw" id="tb"></div>${N.length?`<div class="note">${N.map(esc).join('<br>')}<br>Listing prices are not quotes.</div>`:''}</section>
   ${S.spec&&S.spec.length?`<details class="card"><summary>Spec limits for incoming material</summary><div class="tw"><table><thead><tr><th>Material</th><th>Key limits</th></tr></thead><tbody>${S.spec.map(s=>`<tr><td><b>${esc(s.mat)}</b><small>${esc(s.id)}</small></td><td>${esc(s.lim)}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
-function tRM(){const R=filt(S.rm).filter(r=>!F.mt||r.mat===F.mt);
-  return [R.length,`<table><thead><tr><th>Material</th><th>Supplier</th><th>Certifications</th><th>Price</th><th>Stage</th><th>Next action</th><th>Due</th></tr></thead><tbody>${R.map(r=>`<tr><td class="nw">${esc(r.mat)}</td><td><b>${esc(r.co)}</b><small>${esc([r.loc,r.type].filter(Boolean).join(' · '))}</small></td><td>${cert(r.cert)}</td><td>${r.quote?`<b>${esc(r.quote)}</b><small>Quote</small>`:r.listing?`${esc(r.listing)}<small>Listing</small>`:'<span style="color:var(--muted)">-</span>'}</td><td>${chip(r.stage)}</td><td>${esc(r.act)}${r.fit?`<small>${esc(r.fit)}</small>`:''}</td><td class="nw">${due(r)}</td></tr>`).join('')}</tbody></table>`]}
+function tRM(){const R=filt(S.rm).filter(r=>!F.mt||r.mat===F.mt).slice().sort((a,b)=>a.mat.localeCompare(b.mat)||byState(a,b));
+  return [R.length,`<table><thead><tr><th>Material</th><th>Supplier</th><th>Certifications</th><th>Price</th><th>Status</th><th>Emails</th><th>Next action</th><th>Due</th></tr></thead><tbody>${R.map(r=>`<tr><td class="nw">${esc(r.mat)}</td><td><b>${esc(r.co)}</b><small>${esc([r.loc,r.type].filter(Boolean).join(' · '))}</small></td><td>${cert(r.cert)}</td><td>${r.quote?`<b>${esc(r.quote)}</b><small>Quote</small>`:r.listing?`${esc(r.listing)}<small>Listing</small>`:'<span style="color:var(--muted)">-</span>'}</td><td>${stChip(r)}</td><td>${touch(r)}</td><td>${stOf(r)==='closed'?`<span style="color:var(--muted)">${esc(r.why||'Closed')}</span>`:stOf(r)==='chase'?`<b class="late">${esc(r.why)}</b><small>${esc(r.act)}</small>`:esc(r.act)}${r.inNote?`<small>Last reply: ${esc(r.inNote)}</small>`:r.fit?`<small>${esc(r.fit)}</small>`:''}</td><td class="nw">${due(r)}</td></tr>`).join('')}</tbody></table>`]}
 function vEQ(){
   const P=S.packages;const tot=P.reduce((a,p)=>a+(p.budget||0),0);const pct=p=>Math.round((p.low/p.budget-1)*100);
   return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Budget by package</h2><span class="ey">INR LAKH, EX-GST</span></div><div class="tw"><table><thead><tr><th>Pkg</th><th>Package</th><th class="r">Suppliers</th><th class="r">RFQs sent</th><th class="r">Priced</th><th class="r">Lowest quote</th><th class="r">Budget</th><th class="r">vs budget</th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.k)}</b></td><td>${esc(p.n)}</td><td class="r">${p.suppliers}</td><td class="r">${p.contacted}</td><td class="r">${p.priced||''}</td><td class="r">${p.low==null?'-':p.low.toFixed(2)}</td><td class="r">${p.budget??'not set'}</td><td class="r">${p.low!=null&&p.budget?`<span class="${p.low>p.budget?'late':''}">${pct(p)>0?'+':''}${pct(p)}%</span>`:''}</td></tr>`).join('')}<tr><td></td><td><b>Total budgeted</b></td><td colspan="4"></td><td class="r"><b>${Math.round(tot*100)/100}</b></td><td></td></tr></tbody></table></div><div class="note">Priced counts every supplier with a price (main or phase 1). Lowest quote uses the main price column only, as in the tracker's Quote Comparison tab.</div></section>
   ${S.quotes&&S.quotes.length?`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Quotes in hand</h2><span class="ey">FROM THE OVERVIEW TRACKER</span></div><div class="tw"><table><thead><tr><th>Item</th><th>Company</th><th class="r">Price</th><th>Basis</th><th>Compare with</th><th>Status</th></tr></thead><tbody>${S.quotes.map(q=>`<tr><td><b>${esc(q.item)}</b><small>${esc(q.date)}</small></td><td>${esc(q.co)}</td><td class="r nw"><b>${esc(q.price)}</b></td><td>${esc(q.basis)}</td><td>${esc(q.cmp)}</td><td>${esc(q.note)}</td></tr>`).join('')}</tbody></table></div></section>`:''}
-  <section class="card">${tools('eq',`<select id="pk" aria-label="Package"><option value="">All packages</option>${P.map(p=>`<option value="${esc(p.k)}" ${F.pk===p.k?'selected':''}>${esc(p.k+' '+p.n)}</option>`).join('')}</select>`)}<div class="tw" id="tb"></div><div class="note">Due dates: the "reply by" date in the remarks, else 7 days after the last contact. Drafts waiting to be sent show as due now.</div></section>`}
-function tEQ(){const o=stg('eq'),rank=s=>{const i=o.indexOf(s);return /^(Rejected|No response)$/.test(s)?-1:i};
-  const R=filt(S.eq).filter(r=>!F.pk||r.pkg===F.pk).sort((a,b)=>rank(b.stage)-rank(a.stage)||(a.now?'':a.due||'9').localeCompare(b.now?'':b.due||'9'));
-  return [R.length,`<table><thead><tr><th>Pkg</th><th>Supplier</th><th>Stage</th><th>Last update</th><th>Next action</th><th>Due</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.pkg)}</b></td><td><b>${esc(r.co)}</b><small>${esc(r.city)}</small></td><td>${chip(r.stage)}${r.price?`<small>${esc(r.price)}</small>`:''}</td><td>${fmt(r.last)}${r.lastNote?`<small>${esc(r.lastNote)}</small>`:''}</td><td>${esc(r.act)}</td><td class="nw">${due(r)}</td></tr>`).join('')}</tbody></table>`]}
+  <section class="card">${tools('eq',`<select id="pk" aria-label="Package"><option value="">All packages</option>${P.map(p=>`<option value="${esc(p.k)}" ${F.pk===p.k?'selected':''}>${esc(p.k+' '+p.n)}</option>`).join('')}</select>`)}<div class="tw" id="tb"></div><div class="note">Chase = no reply 5 days after our last email (or after the "reply by" date in the remarks). After two follow-ups with no reply a supplier is closed as "No response". Drafts waiting to be sent show as due now.</div></section>`}
+function tEQ(){const R=filt(S.eq).filter(r=>!F.pk||r.pkg===F.pk).slice().sort((a,b)=>a.pkg.localeCompare(b.pkg,'en',{numeric:true})||byState(a,b));
+  return [R.length,`<table><thead><tr><th>Pkg</th><th>Supplier</th><th>Status</th><th>Emails</th><th>Latest note</th><th>Next action</th><th>Due</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.pkg)}</b></td><td><b>${esc(r.co)}</b><small>${esc(r.city)}</small></td><td>${stChip(r)}${r.price?`<small><b>${esc(r.price)}</b></small>`:''}</td><td>${touch(r)}</td><td><small>${esc((r.lastNote||'').split('|').pop().trim())}</small></td><td>${stOf(r)==='closed'?`<span style="color:var(--muted)">${esc(r.why||'Closed')}</span>`:stOf(r)==='chase'?`<b class="late">${esc(r.why)}</b>`:esc(r.act)}</td><td class="nw">${due(r)}</td></tr>`).join('')}</tbody></table>`]}
 function vFDA(){return `<section class="card">${tools('fda')}<div class="tw" id="tb"></div><div class="note">No pricing in first outreach. First question once they reply: do they already have a scheduled process for this product and pack, or do they need our Process Authority to establish one?</div></section>`}
-function tFDA(){const R=filt(S.fda||[]);
-  return [R.length,`<table><thead><tr><th>Exporter</th><th>Product for U.S.</th><th>Stage</th><th>Needs</th><th>Next action</th><th>Due</th><th>Owner</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.co)}</b><small>${esc(r.contact)}</small></td><td>${esc(r.prod)}</td><td>${chip(r.stage)}</td><td>${esc(r.needs)}</td><td>${esc(r.act)}${r.notes?`<small>${esc(r.notes)}</small>`:''}</td><td class="nw">${due(r)}</td><td>${esc(r.owner)}</td></tr>`).join('')}</tbody></table>`]}
-function vDates(){return `<section class="card">${keyList(S.key)}</section>
-  <section class="card" style="margin-top:14px"><div class="ch"><h2>All follow-ups due now</h2></div><div class="list">${ALL().filter(isDue).map(r=>`<div>${due(r)}<div><b>${esc(r.co)}</b><small>${esc(r.act)}</small></div><span class="chip">${esc(NAME[r.v])}</span></div>`).join('')||'<div><span></span><div>Nothing due.</div><span></span></div>'}</div></section>`}
+function tFDA(){const R=filt(S.fda||[]).slice().sort(byState);
+  return [R.length,`<table><thead><tr><th>Exporter</th><th>Product for U.S.</th><th>Status</th><th>Emails</th><th>Next action</th><th>Due</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.co)}</b><small>${esc(r.contact)}</small></td><td>${esc(r.prod)}</td><td>${stChip(r)}</td><td>${touch(r)}</td><td>${stOf(r)==='closed'?`<span style="color:var(--muted)">${esc(r.why||'Closed')}</span>`:stOf(r)==='chase'?`<b class="late">${esc(r.why)}</b><small>${esc(r.act)}</small>`:esc(r.act)}${r.needs?`<small>Needs: ${esc(r.needs)}</small>`:''}</td><td class="nw">${due(r)}</td></tr>`).join('')}</tbody></table>`]}
+function vDates(){const act=needsAction(),W=ALL().filter(r=>stOf(r)==='waiting').sort((a,b)=>(a.chaseDue||'9').localeCompare(b.chaseDue||'9')),C=ALL().filter(r=>stOf(r)==='closed'&&(r.auto||/no response/i.test(r.stage)));
+  return `<section class="card"><div class="ch"><h2>Needs action now (${act.length})</h2></div>${act.length?`<div class="tw"><table class="act"><thead><tr><th>Who</th><th>What to do</th><th>Emails so far</th><th>Due</th></tr></thead><tbody>${actRows(act)}</tbody></table></div>`:'<div class="note">Nothing due.</div>'}</section>
+  <section class="card" style="margin-top:14px"><div class="ch"><h2>Waiting for a reply (${W.length})</h2><span class="ey">CHASE ON THE DATE SHOWN</span></div><div class="tw"><table class="act"><thead><tr><th>Who</th><th>Status</th><th>Emails so far</th><th>Chase on</th></tr></thead><tbody>${W.map(r=>`<tr><td><b>${esc(r.co)}</b><small>${esc(NAME[r.v])}</small></td><td>${esc(r.why)}</td><td>${touch(r)}</td><td class="nw">${fmt(r.chaseDue)}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="card" style="margin-top:14px"><div class="ch"><h2>Key dates</h2></div>${keyList(S.key)}</section>
+  <details class="card"><summary>Closed with no response (${C.length})</summary><div class="tw"><table class="act"><tbody>${C.map(r=>`<tr><td><b>${esc(r.co)}</b><small>${esc(NAME[r.v])}</small></td><td>${esc(r.why||'Marked No response in the tracker')}</td><td>${touch(r)}</td></tr>`).join('')}</tbody></table></div></details>`}
 
 /* ---------- daily progress */
 const VC={cm:'var(--v-cm)',rm:'var(--v-rm)',eq:'var(--v-eq)',fda:'var(--v-fda)'};
@@ -341,7 +388,7 @@ function stamp(){const d=new Date(S.asOf);$('#asof').innerHTML=`Updated from the
 function render(keep){
   TODAY=today();
   const h=location.hash.slice(1),v=VIEWS[h]&&(h!=='fda'||S.fda)?h:'overview';if(!keep||v!==view)F={q:'',st:''};view=v;
-  $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='fda'||S.fda).map(([k,l])=>{const n=VS().includes(k)?S[k].filter(isDue).length:0;return `<a href="#${k}" class="${k===view?'on':''}">${esc(l)}${n?`<span class="n" title="due now">${n}</span>`:''}</a>`}).join('');
+  $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='fda'||S.fda).map(([k,l])=>{const n=VS().includes(k)?S[k].filter(isDue).length:0;return `<a href="#${k}" class="${k===view?'on':''}">${esc(l)}${n?`<span class="n" title="needs action now">${n}</span>`:''}</a>`}).join('');
   $('#title').textContent=VIEWS[view];$('#sub').textContent=SUB[view];stamp();
   const y=window.scrollY;$('#view').innerHTML={overview:vOverview,progress:vProgress,cm:vCM,rm:vRM,eq:vEQ,fda:vFDA,dates:vDates}[view]();draw();window.scrollTo(0,keep?y:0);
 }
@@ -372,7 +419,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lb')
   b.disabled=false;b.textContent='Log in'});
 $('#lo').addEventListener('click',()=>logout());
 window.addEventListener('hashchange',()=>{if(S)render(false)});
-document.addEventListener('input',e=>{if(!S)return;const id=e.target.id;if(id==='q')F.q=e.target.value;else if(id==='st')F.st=e.target.value;else if(id==='mt')F.mt=e.target.value;else if(id==='pk')F.pk=e.target.value;else return;draw()});
+document.addEventListener('input',e=>{if(!S)return;const id=e.target.id;if(id==='q')F.q=e.target.value;else if(id==='st')F.st=e.target.value;else if(id==='ss')F.ss=e.target.value;else if(id==='mt')F.mt=e.target.value;else if(id==='pk')F.pk=e.target.value;else return;draw()});
 resume().then(ok=>{if(ok)start()});
 }
 </script>

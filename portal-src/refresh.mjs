@@ -139,6 +139,57 @@ function stageOrder(listed, seen) {
   return [...out.filter(s => !last.includes(s)), ...last];
 }
 
+
+// ---------------------------------------------------------------- follow-up state (all verticals)
+// Every row gets: state (todo | waiting | chase | talking | priced | win | closed), emails we sent,
+// the last email out and the last reply in (from the dated notes), why it needs action, and a due date.
+// Rule agreed with the team: no reply after two follow-ups (three emails) = closed, "No response".
+const CHASE_DAYS = 5;
+const hd = iso => (iso ? `${+iso.slice(8, 10)} ${'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((+iso.slice(5, 7) - 1) * 3, 3)}` : '');
+const CLOSED_RE = /^(rejected|no response|not interested|declined|closed)/i;
+const WIN_RE = /(trial|approved|contracted|ordered|won|nda signed|shortlisted|negotiated|sample approved)/i;
+const PRICED_RE = /(quote received|quoted|proposal sent|priced)/i;
+const TALK_RE = /(discussion|clarification|capability|replied|call booked|scoping|acknowledged|awaiting quote|in progress|sample received)/i;
+const TODO_RE = /^(identified|not contacted|drafted|draft ready|follow-up drafted)$/i;
+function flowOf(stage, texts, cols = [], extra = {}) {
+  const ev = [...cols, ...texts.flatMap(t => textEvents(t))].filter(e => e.d && e.d <= TODAY);
+  // A column date and a note date up to two days apart are the same email written down twice.
+  const tOut = [...new Set(texts.flatMap(t => textEvents(t)).filter(e => e.d <= TODAY && (e.k === 'sent' || e.k === 'followup')).map(e => e.d))];
+  const cOut = cols.filter(e => e.d && e.d <= TODAY && (e.k === 'sent' || e.k === 'followup')).map(e => e.d)
+    .filter(d => !tOut.some(x => Math.abs(Date.parse(x) - Date.parse(d)) <= 2 * 864e5));
+  const outs = [...new Set([...tOut, ...cOut])].sort();
+  const ins = [...new Set(ev.filter(e => e.k === 'reply').map(e => e.d))].sort();
+  const lastOut = outs[outs.length - 1] || '', lastIn = ins[ins.length - 1] || '';
+  const sentN = outs.length, fu = Math.max(0, sentN - 1);
+  const silent = lastOut ? Math.round((Date.parse(TODAY) - Date.parse(lastOut)) / 864e5) : 0;
+  const k = stage.toLowerCase();
+  // Emails since their last reply (or since the start, if they never replied).
+  const pending = outs.filter(d => !lastIn || d > lastIn), pfu = Math.max(0, pending.length - (lastIn ? 0 : 1));
+  let state, why = '', auto = false;
+  const goneQuiet = () => {
+    if (!pending.length) return false;
+    if (pfu >= 2 && silent >= CHASE_DAYS) { state = 'closed'; auto = true; why = `No reply after ${pending.length} emails${lastIn ? ' since their last reply' : ''}`; return true; }
+    const replyBy = extra.replyBy && extra.replyBy > lastOut ? extra.replyBy : addDays(lastOut, CHASE_DAYS);
+    extra.due = replyBy;
+    if (replyBy <= TODAY) { state = 'chase'; why = `No reply ${silent} days after ${pfu ? `${pfu} follow-up${pfu > 1 ? 's' : ''}` : lastIn ? 'our last email' : 'the first email'}`; }
+    else { state = 'waiting'; why = `Reply expected by ${hd(replyBy)}`; }
+    return true;
+  };
+  if (CLOSED_RE.test(k)) state = 'closed';
+  else if (WIN_RE.test(k)) state = 'win';
+  else if (PRICED_RE.test(k) || extra.priced) state = 'priced';
+  else if (TODO_RE.test(k) || !sentN) state = 'todo';
+  else if (TALK_RE.test(k) || lastIn) { state = 'talking'; if (lastIn && lastOut > lastIn && silent >= CHASE_DAYS) goneQuiet(); }
+  else goneQuiet();
+  // The latest reply in words: the last "<date>: ..." note that reads as their reply.
+  let inNote = '';
+  for (const seg of texts.join(' | ').split('|')) {
+    const m = seg.trim().match(/^(\d{1,2}\s+[A-Za-z]{3})[a-z]*(?:\s+\d{4})?\s*:\s*(.+)$/);
+    if (m && kindOf(m[2]) === 'reply') inNote = cut(`${m[1]}: ${m[2].trim()}`, 160);
+  }
+  return { state, auto, sentN, fu, lastOut, lastIn, inNote, silent, why, chaseDue: extra.due || '' };
+}
+
 // ---------------------------------------------------------------- vertical 1: contract manufacturers
 const TIERS = { 1: 'Smaller toll dryers: small runs', 2: 'Trial and process proving', 3: 'Production-scale plants across India', 4: 'Not tiered yet' };
 // List order: production-scale plants first, then smaller toll dryers, trials, untiered.
@@ -163,7 +214,7 @@ function buildCM(book) {
       stage: str(cell(r, c('Stage'))) || 'Identified', act: str(cell(r, c('Next action'))),
       due: toISO(cell(r, c('Due'))), owner: str(cell(r, c('Owner'))), notes: str(cell(r, c('Notes'))),
     };
-  }).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+  }).map(x => ({ ...x, ...flowOf(x.stage, [x.act, x.notes]) })).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
   const stages = stageOrder(book.options.Manufacturers?.Stage, rows.map(r => r.stage));
   // Small-batch sizing from the "Dryer sizing" tab, if its inputs are there.
   let note = '';
@@ -192,7 +243,7 @@ function buildRM(book) {
       fit: str(c('Spec fit')), stage: str(c('Stage')) || 'Identified', act: str(c('Next action')),
       due: toISO(c('Due')), owner: str(c('Owner')), notes: str(c('Notes')),
     };
-  });
+  }).map(x => ({ ...x, ...flowOf(x.stage, [x.act, x.notes], [], { priced: !!x.quote }) }));
   const stages = stageOrder(book.options.Suppliers?.Stage, rows.map(r => r.stage));
   const sp = table(book.tabs['Spec limits'] || [], ['Material']);
   const spec = !sp ? [] : sp.body.filter(r => str(cell(r, sp.col('Material'))) && str(cell(r, 1)))
@@ -235,6 +286,9 @@ function buildEQ(book) {
       last, lastNote: cut(remarks), act, due, now,
       price: [price ? `${inr(price)} ex-GST` : '', p1 ? `Phase 1: ${inr(p1)}` : ''].filter(Boolean).join(' · '),
       priced: !!(price || p1), sent: !!sent,
+      ...flowOf(stage, [remarks, str(c('Next action'))],
+        [{ d: sent, k: 'sent' }, { d: fu, k: 'followup' }, { d: qr, k: 'reply' }].filter(e => e.d),
+        { priced: !!(price || p1), replyBy: rb ? toISO(rb[1], last || TODAY) : '' }),
     };
   });
   const stages = stageOrder(book.options['Suppliers & RFQ']?.Status, rows.map(r => r.stage));
@@ -266,7 +320,7 @@ function buildFDA(book) {
       stage: str(c('Stage')) || 'Not contacted', needs: str(c('Needs')), last: toISO(c('Last contact')),
       act: str(c('Next action')), due: toISO(c('Due')), owner: str(c('Owner')), notes: str(c('Notes')),
     };
-  });
+  }).map(x => ({ ...x, ...flowOf(x.stage, [x.act, x.notes], x.last && !/^(not contacted|drafted)$/i.test(x.stage) ? [{ d: x.last, k: 'sent' }] : []) }));
   const stages = stageOrder(book.options.Exporters?.Stage, rows.map(r => r.stage));
   return { rows, stages };
 }
