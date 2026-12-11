@@ -49,12 +49,20 @@ if (!FIXTURE) {
 function fail(msg) { console.error(`::error::${msg}`); process.exit(1); }
 
 async function gget(path) {
-  const r = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${process.env.GOOGLE_ACCESS_TOKEN}` } });
-  if (!r.ok) {
+  // Google returns 429/5xx now and then (e.g. "503: The service is currently unavailable").
+  // Retry those a few times with a growing pause before failing the run.
+  for (let attempt = 1; ; attempt++) {
+    const r = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${process.env.GOOGLE_ACCESS_TOKEN}` } });
+    if (r.ok) return r.json();
     let m = ''; try { m = (await r.json()).error?.message || ''; } catch { /* ignore */ }
+    if ((r.status === 429 || r.status >= 500) && attempt < 5) {
+      const wait = 2000 * 2 ** (attempt - 1);
+      log(`Sheets API ${r.status}, retry ${attempt} in ${wait / 1000}s`);
+      await new Promise(res => setTimeout(res, wait));
+      continue;
+    }
     throw new Error(`Sheets API ${r.status}${m ? `: ${m}` : ''}`);
   }
-  return r.json();
 }
 const q = t => `'${t.replace(/'/g, "''")}'`;
 const colA1 = i => { let s = ''; for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
