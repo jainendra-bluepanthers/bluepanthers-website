@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Customer portal · Blue Panthers Manufacturing</title>
+<link rel="icon" href="/assets/img/favicon.png">
+<style>
+/* Customer portal. Same palette as the site: navy, light page, saffron accent. */
+:root{--navy:#092c46;--navy2:#0d3b5b;--blue:#07599b;--ink:#153044;--text:#3e5263;--muted:#5d6e7c;--line:#d9e1e5;--bg:#f6f8f9;--tint:#e8eef2;--white:#fff;--accent:#c0743a;--green:#2f7a4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--navy),var(--navy2))}
+.lcard{background:var(--white);width:min(410px,100%);border-radius:10px;padding:34px 30px;box-shadow:0 20px 60px #0004}
+.lcard img{height:42px;display:block;margin-bottom:20px}
+.lcard h1{font-size:23px}.lcard p{color:var(--muted);margin:4px 0 18px}
+.lcard label{display:block;font-size:13px;font-weight:600;color:var(--text);margin:12px 0 4px}
+.lcard input{width:100%;border:1px solid var(--line);border-radius:6px;padding:11px 12px;font-size:16px;background:var(--bg)}
+.lcard button{width:100%;margin-top:20px;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:13px;font-weight:600;cursor:pointer}
+.lcard button[disabled]{opacity:.6;cursor:wait}
+.err{color:#b4462a;font-size:13.5px;min-height:20px;margin-top:10px}.small{font-size:12.5px;color:var(--muted);margin-top:8px}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+.hin{max-width:1180px;margin:0 auto;padding:12px clamp(16px,3vw,32px) 0}
+.hrow{display:flex;align-items:center;gap:12px}
+.hrow img{height:36px;background:#fff;border-radius:5px;padding:3px}
+.hrow b{display:block;font-size:15px;line-height:1.25}.hrow small{color:#b4c6d4;font-size:12.5px}
+.hrow button{margin-left:auto;background:none;border:1px solid #ffffff44;color:#fff;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:13px;white-space:nowrap}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav a{color:#cfdce6;text-decoration:none;padding:10px 14px;font-size:14px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav a:hover{color:#fff}nav a[aria-current]{color:#fff;border-color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:26px clamp(16px,3vw,32px) 48px}
+.t{font-size:clamp(25px,3.2vw,34px);line-height:1.15;color:var(--navy);letter-spacing:-.01em}
+.sub{color:var(--text);margin:6px 0 20px;max-width:760px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:10px}
+.pad{padding:20px 22px}.card h2{font-size:17px;color:var(--navy)}.cap{color:var(--muted);font-size:13.5px;margin-top:2px}
+.msg{background:#fff6e8;border:1px solid #f0d9b5;color:#7a5520;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.hero{color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:18px;background:radial-gradient(110% 150% at 100% 0,#1d5f8e 0,transparent 55%),linear-gradient(135deg,var(--navy),var(--navy2))}
+.hero h1{font-size:clamp(22px,2.9vw,30px);line-height:1.2;max-width:800px;letter-spacing:-.01em}
+.hero p{color:#cddbe6;margin-top:8px;max-width:760px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px;padding-top:18px;border-top:1px solid #ffffff2b}
+.stats b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:#cddbe6}
+.tracks{margin-bottom:18px}
+.trk{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 22px;padding:16px 22px;border-top:1px solid var(--line);align-items:center}
+.trk h3{font-size:15px}.trk h3 a{color:var(--ink);text-decoration:none}.trk h3 a:hover{text-decoration:underline}
+.trk p{font-size:13px;color:var(--muted)}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;list-style:none;margin:0;padding:0}
+.steps li{font-size:12.5px;line-height:1.3;color:var(--muted);padding-top:15px;position:relative}
+.steps li:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--tint);border-radius:3px}
+.steps li.done:before{background:var(--blue)}.steps li.done{color:var(--ink)}.steps li.at{font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.fact{display:grid;grid-template-columns:125px minmax(0,1fr);gap:7px 12px;font-size:14px;margin:14px 0 0}.fact dt{color:var(--muted)}.fact dd{margin:0}
+.feed{list-style:none;margin:12px 0 0;padding:0}.feed li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.feed time,.feed small{color:var(--muted)}.feed small{display:block;font-size:13px}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mats .card{padding:16px 18px}.mats b.big{display:block;font-size:22px;line-height:1.2;margin-top:6px;color:var(--navy)}.mats h2{font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;align-items:center}
+.tools input,.tools select{border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:42px;background:var(--white);font-size:16px}
+.tools input{flex:1 1 200px}.tools label{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--text)}.tools label input{min-height:0;flex:none;width:17px;height:17px}
+.ct{color:var(--muted);font-size:13.5px;margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--muted);background:var(--bg);padding:9px 16px;border-top:1px solid var(--line)}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--muted);font-size:13px}
+.grp td,.grp th{background:var(--bg);font-weight:700;color:var(--navy);font-size:14px;padding:10px 16px}
+.nt{margin-top:5px;padding-left:9px;border-left:3px solid var(--accent);font-size:13.5px;color:var(--text)}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:5px;background:var(--tint);color:var(--text);white-space:nowrap}
+.k-trial,.k-approved{background:#1f6f43;color:#fff}.k-quoted,.k-sample{background:#dff0e2;color:#23643b}.k-talking{background:#efe6f3;color:#6d4180}.k-contacted{background:#e2edf6;color:var(--blue)}.k-closed{background:#efefec;color:#6b6d67}
+.q{white-space:nowrap}.q small{display:inline;margin-left:5px;white-space:normal}
+.dim{color:var(--muted)}.note{font-size:13px;color:var(--muted);padding:12px 16px;border-top:1px solid var(--line)}
+footer{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 36px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.trk{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .hero{padding:22px 20px}.pad{padding:18px}.trk{padding:16px 18px}
+ .steps li{font-size:11.5px}nav{gap:0}nav a{padding:10px 8px;font-size:13px}
+ thead{display:none}table,tbody,tr,td{display:block}tr{border-top:1px solid var(--line);padding:12px 16px}.grp{padding:0}
+ tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}.grp{display:block}td:first-child{grid-column:1/-1}.grp td{padding:10px 16px}
+ td{border:0;padding:3px 0}td[data-l]:before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-top:5px}
+ .ct{margin-left:0;width:100%}.fact{grid-template-columns:105px minmax(0,1fr)}
+}
+@media print{header{position:static}nav,.tools,#lo{display:none}}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <form class="lcard" id="lf">
+    <img src="/assets/img/logo.png" alt="Blue Panthers Manufacturing">
+    <h1>Customer portal</h1><p>Sourcing and manufacturing status for your project.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button id="lb" type="submit">Log in</button>
+    <div class="err" id="er" role="alert"></div>
+    <div class="small">Need access or a new password? Ask your Blue Panthers contact.</div>
+  </form>
+</section>
+<div id="app" hidden>
+  <header><div class="hin">
+    <div class="hrow"><img src="/assets/img/logo.png" alt=""><div><b id="org"></b><small>Blue Panthers Manufacturing</small></div><button id="lo" type="button">Log out</button></div>
+    <nav id="nav" aria-label="Sections"></nav>
+  </div></header>
+  <main id="main"><div id="msg" class="msg" role="status" hidden></div><div id="view"></div></main>
+  <footer id="asof"></footer>
+</div>
+<script>
+{
+/* keys.json and data.json next to this page hold only encrypted data. The password unlocks this portal's
+   own key (PBKDF2 + AES-GCM), which opens this portal's data and nothing else (RSA-OAEP + AES-GCM). */
+const $=s=>document.querySelector(s),SK='bpm_customer',te=new TextEncoder(),td=new TextDecoder();
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bu=b=>{let s='';for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s)};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=async f=>{const r=await fetch('/customer/'+f+'?t='+Date.now(),{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('net');return r.json()};
+let S=null,H='',who='',priv=null,kid='';
+async function gcm(raw,box){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:ub(box.iv)},k,ub(box.ct))}
+const importPriv=der=>crypto.subtle.importKey('pkcs8',der,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+async function login(email,pw){
+  const K=await get('keys.json');if(!K||!K.slots.length)throw new Error('nokeys');
+  const id=hex(await crypto.subtle.digest('SHA-256',te.encode('bpm-portal:'+email.trim().toLowerCase())));
+  const slot=K.slots.find(s=>s.id===id)||K.slots[0];
+  const base=await crypto.subtle.importKey('raw',te.encode(pw.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  const kek=await crypto.subtle.deriveBits({name:'PBKDF2',salt:ub(slot.salt),iterations:K.iter,hash:'SHA-256'},base,256);
+  if(slot.id!==id)throw new Error('no');
+  let der;try{der=await gcm(kek,slot.key)}catch(e){throw new Error('no')}
+  who=td.decode(await gcm(kek,slot.name));priv=await importPriv(der);kid=K.kid;
+  try{sessionStorage.setItem(SK,JSON.stringify({p:bu(der),w:who,k:kid}))}catch(e){}
+}
+async function resume(){try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(!s)return false;who=s.w;kid=s.k;priv=await importPriv(ub(s.p));return true}catch(e){return false}}
+function logout(note){try{sessionStorage.removeItem(SK)}catch(e){}S=null;H='';priv=null;$('#view').innerHTML='';$('#app').hidden=true;$('#login').hidden=false;$('#pw').value='';$('#er').textContent=note||'';history.replaceState(null,'',location.pathname)}
+async function load(){
+  const D=await get('data.json');if(!D)return 'none';
+  if(D.kid!==kid){const K=await get('keys.json');return K&&K.kid!==kid?'relogin':'none'}
+  if(D.h===H&&S)return 'same';
+  const key=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,ub(D.box.w));
+  S=JSON.parse(td.decode(await gcm(key,D.box)));H=D.h;return 'ok';
+}
+
+/* ---------- helpers */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=s=>{if(!s)return '';const p=s.split('-');return +p[2]+' '+MON[p[1]-1]};
+const RANK={closed:-1,identified:0,contacted:1,talking:2,quoted:3,sample:4,trial:5,approved:6};
+const open=r=>r.k!=='closed',at=n=>r=>RANK[r.k]>=n;
+const cnt=(R,f)=>R.filter(f).length,pl=(n,w,m)=>`${n} ${n===1?w:m||w+'s'}`;
+const chip=r=>`<span class="chip k-${esc(r.k)}">${esc(r.label)}</span>`;
+const money=(p,c)=>(c==='USD'?'US$':'₹')+p.toLocaleString(c==='USD'?'en-US':'en-IN',{maximumFractionDigits:2});
+const mats=()=>[...new Set(S.rm.map(r=>r.mat))];
+const TIER={3:'Production-scale plants',1:'Smaller spray dryers for small runs',2:'Trial and pilot facilities',4:'Other plants'};
+const TABS={overview:'Overview',materials:'Raw materials',manufacturing:'Contract manufacturing'};
+const dim=s=>`<span class="dim">${s}</span>`;
+const noteOf=r=>r.note?`<div class="nt">${esc(r.note)}</div>`:'';
+/** Lowest and highest quote for a material, per currency. */
+function range(m){if(!S.prices)return '';const Q=S.rm.filter(r=>r.mat===m).flatMap(r=>r.quotes||[]);if(!Q.length)return '';
+  return ['INR','USD'].map(c=>{const P=Q.filter(q=>q.c===c).map(q=>q.p);if(!P.length)return '';const a=Math.min(...P),b=Math.max(...P);
+    return a===b?money(a,c):`${money(a,c)}–${money(b,c).replace(/^(₹|US\$)/,'')}`}).filter(Boolean).join(' or ')+' per kg'}
+
+/* ---------- overview: built only from the two lists */
+function track(title,href,R,steps,line){
+  let n=0;steps.forEach(([,f],i)=>{if(R.some(f))n=i+1});
+  return `<div class="trk"><div><h3><a href="#${href}">${esc(title)}</a></h3><p>${esc(line)}</p></div><ol class="steps" aria-label="${esc(title)} progress">${steps.map(([l],i)=>`<li class="${i<n?'done':''}${i===n-1?' at':''}"${i===n-1?' aria-current="step"':''}>${l}</li>`).join('')}</ol></div>`}
+const CMS=[['Plants listed',()=>true],['Contacted',at(1)],['In discussion',at(2)],['Trial partner selected',at(5)],['Approved',at(6)]];
+const RMS=[['Suppliers listed',()=>true],['Contacted',at(1)],['Quote received',at(3)],['Sample received',at(4)],['Approved',at(6)]];
+function vOverview(){
+  const cm=S.cm,rm=S.rm,T=cm.filter(at(5)),M=mats(),Q=rm.filter(at(3)),qm=M.filter(m=>Q.some(r=>r.mat===m));
+  const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],low=s=>s.toLowerCase();
+  const head=T.length?`${list(T.map(r=>r.co))} ${T.length===1?'is':'are'} selected for the first trial.`:`${pl(cnt(cm,open),'manufacturer')} under review for the first trial.`;
+  const reach=cnt(cm,at(1))+cnt(rm,at(1)),lead=T[0];
+  const stats=[[cnt(cm,open),'active manufacturers'],[cnt(rm,open),'active material suppliers'],[cnt([...cm,...rm],r=>open(r)&&RANK[r.k]>=2),'in discussion or beyond'],[Q.length,'supplier quotes in hand']];
+  return `<section class="hero"><h1>${esc(head)}</h1><p>${qm.length?`Quotes are in hand for ${esc(list(qm.map(low)))}.`:'Supplier enquiries are under way.'} ${pl(reach,'active company','active companies')} contacted so far.</p>
+   <div class="stats">${stats.map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
+  <section class="card tracks"><div class="pad"><h2>Progress by workstream</h2><p class="cap">The furthest step reached by at least one company.</p></div>
+   ${track('Contract manufacturing','manufacturing',cm.filter(open),CMS,pl(cnt(cm,open),'active plant'))}
+   ${M.map(m=>{const R=rm.filter(r=>r.mat===m&&open(r)),q=cnt(R,at(3));return track(m,'materials',R,RMS,`${pl(R.length,'active supplier')}${q?`, ${pl(q,'quote')}`:''}`)}).join('')}</section>
+  <div class="two">${lead?`<section class="card pad"><h2>Trial partner</h2><p class="cap">${esc(lead.co)}</p><dl class="fact">
+    <dt>Status</dt><dd>${chip(lead)}</dd>${lead.loc?`<dt>Location</dt><dd>${esc(lead.loc)}</dd>`:''}${lead.cap.length?`<dt>Spray dryers</dt><dd>${esc(lead.cap.join(', '))}</dd>`:''}
+    ${lead.cert.length?`<dt>Certifications</dt><dd>${esc(lead.cert.join(', '))}</dd>`:''}${lead.upd?`<dt>Last contact</dt><dd>${fmt(lead.upd)}</dd>`:''}</dl>${lead.note?`<div style="margin-top:12px">${noteOf(lead)}</div>`:''}</section>`:''}
+   <section class="card pad"><h2>Latest replies</h2><ul class="feed">${S.feed.slice(0,7).map(f=>`<li><time datetime="${f.d}">${fmt(f.d)}</time><div>${esc(f.co)}<small>${f.v==='cm'?'Contract manufacturing':esc(f.mat)}</small></div></li>`).join('')||'<li><span></span>No replies yet.</li>'}</ul></section></div>`;
+}
+
+/* ---------- lists */
+let F={q:'',mat:'',k:'',all:false};
+const LABELS=[['approved','Approved'],['trial','Selected for trial'],['sample','Sample stage'],['quoted','Quote received'],['talking','In discussion'],['contacted','Contacted'],['identified','Identified']];
+const tools=(R,sel)=>`<div class="tools"><input id="q" type="search" placeholder="Search company or location" aria-label="Search" value="${esc(F.q)}">${sel||''}
+  <select id="fk" aria-label="Status"><option value="">All statuses</option>${LABELS.filter(([k])=>R.some(r=>r.k===k)).map(([k,l])=>`<option value="${k}"${F.k===k?' selected':''}>${l}</option>`).join('')}</select>
+  <label><input type="checkbox" id="fa"${F.all?' checked':''}> Show companies not proceeding</label><span class="ct" id="ct" role="status"></span></div>`;
+const hit=r=>(F.all||open(r))&&(!F.k||r.k===F.k)&&(!F.mat||r.mat===F.mat)&&(!F.q||[r.co,r.loc,r.type,...r.cert].join(' ').toLowerCase().includes(F.q.toLowerCase()));
+const sorted=R=>R.slice().sort((a,b)=>RANK[b.k]-RANK[a.k]||(b.upd||'').localeCompare(a.upd||''));
+const certs=r=>r.cert.length?esc(r.cert.join(', ')):dim('To be confirmed');
+function table(R,heads,groups,row){
+  $('#ct').textContent=`${R.length} shown`;
+  if(!R.length)return `<div class="note">No companies match these filters.</div>`;
+  return `<table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${groups.map(([g,X])=>X.length?`<tr class="grp"><td colspan="${heads.length}">${esc(g)}</td></tr>${sorted(X).map(r=>`<tr>${row(r)}</tr>`).join('')}`:'').join('')}</tbody></table>`}
+const who_=(r,sub)=>`<td><b>${esc(r.co)}</b><small>${esc(sub)}</small>${noteOf(r)}</td>`;
+const tail=r=>`<td data-l="Status">${chip(r)}</td><td data-l="Last contact">${r.upd?fmt(r.upd):dim('Not yet')}</td>`;
+function tRM(){const R=S.rm.filter(hit),P=S.prices;
+  return table(R,['Supplier','Certifications',...(P?['Quoted price per kg']:[]),'Status','Last contact'],mats().map(m=>[m,R.filter(r=>r.mat===m)]),r=>who_(r,[r.loc,r.type].filter(Boolean).join(' · '))+`<td data-l="Certifications">${certs(r)}</td>`
+    +(P?`<td data-l="Quoted price per kg">${(r.quotes||[]).map(q=>`<div class="q"><b>${money(q.p,q.c)}</b><small>${esc(q.g)}</small></div>`).join('')||dim(RANK[r.k]>=3?'Quote on file':'None yet')}</td>`:'')+tail(r))}
+function tCM(){const R=S.cm.filter(hit);
+  return table(R,['Manufacturer','Spray dryer capacity','Certifications','Status','Last contact'],[3,1,2,4].map(t=>[TIER[t],R.filter(r=>r.tier===t)]),r=>who_(r,r.loc)+`<td data-l="Spray dryer capacity">${r.cap.length?esc(r.cap.join(', ')):dim('To be confirmed')}</td><td data-l="Certifications">${certs(r)}</td>`+tail(r))}
+function vRM(){
+  return `<h1 class="t">Raw materials</h1><p class="sub">Suppliers under review for each material, and how far each one has got.</p>
+  <div class="mats">${mats().filter(m=>S.rm.some(r=>r.mat===m&&at(1)(r))).map(m=>{const R=S.rm.filter(r=>r.mat===m&&open(r)),q=cnt(R,at(3)),p=range(m);return `<section class="card"><h2>${esc(m)}</h2><b class="big">${p||pl(q,'quote')}</b><p class="cap">${p?pl(q,'quote')+', ':''}${pl(cnt(R,at(1)),'supplier')} contacted</p></section>`}).join('')}</div>
+  <section class="card">${tools(S.rm,`<select id="fm" aria-label="Material"><option value="">All materials</option>${mats().map(m=>`<option${F.mat===m?' selected':''}>${esc(m)}</option>`).join('')}</select>`)}<div id="tb"></div>
+  <div class="note">${S.prices?'Quoted by the supplier, before tax, duty and delivery unless marked. ':''}Certifications are as published by the supplier, not yet verified by us.</div></section>`}
+const vCM=()=>`<h1 class="t">Contract manufacturing</h1><p class="sub">Plants under review for the first trial and for regular production.</p>
+  <section class="card">${tools(S.cm)}<div id="tb"></div><div class="note">Capacity is water evaporated (or feed) per hour as published by the plant. Certifications are as published by the plant, not yet verified by us.</div></section>`;
+
+/* ---------- app */
+let view='overview';
+const V={overview:[vOverview],materials:[vRM,tRM],manufacturing:[vCM,tCM]};
+const fill=()=>{const t=$('#tb');if(t)t.innerHTML=V[view][1]()};
+function render(){
+  const [name,org]=who.split(' · ');$('#org').textContent=org?`${org} customer portal`:'Customer portal';$('#lo').title=`Signed in as ${name}`;
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,l])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${l}</a>`).join('');
+  const z=(tz,c)=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:tz}).format(new Date(S.asOf))+' '+c;
+  $('#asof').textContent=`Last change: ${z('America/Vancouver','Vancouver')} / ${z('Asia/Kolkata','India')}. Confidential: prepared for ${org||'the customer'} by Blue Panthers Manufacturing Private Limited.`;
+  $('#view').innerHTML=V[view][0]();fill();
+}
+function route(){const h=location.hash.slice(1),v=V[h]?h:'overview';if(v!==view){F={q:'',mat:'',k:'',all:false};view=v;scrollTo(0,0)}if(S)render()}
+addEventListener('hashchange',route);
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')F.q=t.value;else if(t.id==='fk')F.k=t.value;else if(t.id==='fm')F.mat=t.value;else if(t.id==='fa')F.all=t.checked;else return;fill()});
+const say=m=>{$('#msg').textContent=m;$('#msg').hidden=!m};
+async function start(){
+  let r;try{r=await load()}catch(e){say(S?'Could not check for updates. Showing the last status loaded.':'Could not load the status. Check your connection and reload the page.');$('#login').hidden=true;$('#app').hidden=false;return}
+  if(r==='relogin'){logout('Your access was updated. Please log in again.');return}
+  $('#login').hidden=true;$('#app').hidden=false;
+  if(r==='none'){if(!S){$('#org').textContent='Customer portal';say('Your status is being prepared. This page updates by itself in a few minutes.')}return}
+  say('');if(r==='ok')render();
+}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lb');b.disabled=true;b.textContent='Logging in…';$('#er').textContent='';
+  try{await login($('#em').value,$('#pw').value);$('#pw').value='';await start()}
+  catch(x){$('#er').textContent=x.message==='no'?'Email or password not recognised.':x.message==='nokeys'?'This portal is not set up yet.':'Could not log in. Check your connection and try again.'}
+  b.disabled=false;b.textContent='Log in'});
+$('#lo').addEventListener('click',()=>logout());
+setInterval(()=>{if(priv&&!document.hidden)start()},120000);
+route();resume().then(ok=>{if(ok)start()});
+}
+</script>
+</body>
+</html>

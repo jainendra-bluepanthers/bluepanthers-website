@@ -35,6 +35,23 @@ theirs privately. Then commit and push `portal/keys.json`. Removing someone make
 so everyone left types a password again (their current one is fine) and removed logins stop
 working once the refresh runs.
 
+## Customer portal (bluepanthers.in/customer/)
+A separate page for a customer, with its own key, logins and data file. A customer login cannot open the
+team's data: `customer/data.json` never contains it.
+
+- **What it shows**: Raw materials and Contract manufacturing, and an overview worked out from those two.
+- **What it may contain** is an allow-list in `portal-src/customer.mjs`: company, location, supplier type, certifications,
+  dryer capacity, status, last contact date, date of the latest reply and, if switched on, quoted prices. Notes, next actions, concerns, due dates,
+  contacts and costs are never copied. A check before every publish stops it if anything else appears.
+- **Prices**: `"showPrices"` in `portal-src/customer.config.json`, `true` or `false`. Commit and push to apply.
+- **Optional tracker columns** (add them to the Manufacturers or Suppliers tab if wanted): `Customer note`, one line shown to
+  the customer as typed; `Customer view`, type `Hide` to keep a row out.
+- **Logins**: list people in `portal-src/customer-members.json` (never committed), as `[{"name": "Full Name · Company", "email": "..."}]`.
+  Run `node portal-src/setup-logins.mjs --customer`, then commit and push `customer/keys.json`. `--reset`, removing people and
+  `--new-key` work as above. Old versions of `keys.json` and `data.json` stay in the public git history, so choose a strong password from the start:
+  a later change does not protect data already published.
+- **Check what the customer would see**: `node portal-src/refresh.mjs --fixture sheets-copy.json --print-customer`.
+
 ## What the page reads from each sheet
 - Contract manufacturer tracker, tab Manufacturers: Tier (1 smaller toll dryers, 2 trials, 3 production-scale plants across India; shown production-scale first),
   Company, Location, Dryer capacity, Certifications, Stage, Next action, Due, Owner, Notes.

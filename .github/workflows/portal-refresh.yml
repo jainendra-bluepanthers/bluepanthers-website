@@ -13,8 +13,11 @@ on:
     branches: [main, portal-auto-refresh]
     paths:
       - portal/keys.json
+      - customer/keys.json
       - portal-src/refresh.mjs
       - portal-src/lib.mjs
+      - portal-src/customer.mjs
+      - portal-src/customer.config.json
       - .github/workflows/portal-refresh.yml
 
 permissions:
@@ -60,13 +63,16 @@ jobs:
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          if git diff --quiet -- portal/data.json portal/history.json && git ls-files --error-unmatch portal/data.json >/dev/null 2>&1 \
+          # customer/data.json counts as changed when it differs or is new.
+          CUSTOMER="$(git status --porcelain -- customer/data.json)"
+          if [ -z "$CUSTOMER" ] && git diff --quiet -- portal/data.json portal/history.json && git ls-files --error-unmatch portal/data.json >/dev/null 2>&1 \
              && { [ ! -f portal/history.json ] || git ls-files --error-unmatch portal/history.json >/dev/null 2>&1; }; then
             echo "Nothing to publish."; exit 0
           fi
           git config user.name "portal-refresh"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add portal/data.json
+          [ -f customer/data.json ] && git add customer/data.json
           [ -f portal/history.json ] && git add portal/history.json
           git commit -q -m "Portal: status refreshed from the trackers"
           git pull -q --rebase origin "${GITHUB_REF_NAME}"

@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /portal/
+Disallow: /customer/
 
 Sitemap: https://bluepanthers.in/sitemap.xml

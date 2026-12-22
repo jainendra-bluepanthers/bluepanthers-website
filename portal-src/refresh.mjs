@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sealForTeam, sha256hex } from './lib.mjs';
+import { buildCustomer } from './customer.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SRC, '..');
@@ -483,8 +484,40 @@ function writeHistory(keys) {
   writeFileSync(HIST, JSON.stringify(hist) + '\n');
 }
 
+// ---------------------------------------------------------------- customer portal (/customer/)
+// A separate file, encrypted with its own key, holding only what customer.mjs allows. A problem
+// here is reported and skipped: it never stops the team portal, and never publishes a partial file.
+const CKEYS = process.env.CUSTOMER_KEYS_FILE || join(ROOT, 'customer', 'keys.json');
+const COUT = process.env.CUSTOMER_DATA_FILE || join(ROOT, 'customer', 'data.json');
+function customerData() {
+  const cfg = JSON.parse(readFileSync(join(SRC, 'customer.config.json'), 'utf8'));
+  const extras = new Map();
+  for (const [key, tab, name] of [['cm', 'Manufacturers', 'Company'], ['rm', 'Suppliers', 'Supplier']]) {
+    const t = table(books[key]?.tabs?.[tab] || [], [name, 'Stage']);
+    if (!t) continue;
+    for (const r of t.body) {
+      const mat = key === 'rm' ? str(cell(r, t.col('Material'))) : '';
+      extras.set(`${str(cell(r, t.col(name)))}|${mat}`, { note: str(cell(r, t.col('Customer note'))), hide: /^(hide|no)\b/i.test(str(cell(r, t.col('Customer view')))) });
+    }
+  }
+  // Notes are read for dates only. "22 Dec 11:19 AM: ..." counts as 22 Dec here.
+  const dated = r => ({ ...r, ...flowOf(r.stage, [r.act, r.notes].map(t => t.replace(/(\d{1,2}\s+[A-Z][a-z]{2})[a-z]*,?\s+\d{1,2}:\d{2}\s*[AP]M(?:\s+IST)?\s*:/g, '$1:'))) });
+  return buildCustomer({ cm: cm.rows.map(dated), rm: rm.rows.map(dated), extras, showPrices: cfg.showPrices === true });
+}
+function publishCustomer() {
+  if (!existsSync(CKEYS)) { log('Customer portal: no logins yet, skipped.'); return; }
+  const data = customerData(), ck = JSON.parse(readFileSync(CKEYS, 'utf8')), ch = sha256hex(JSON.stringify(data));
+  const old = existsSync(COUT) ? JSON.parse(readFileSync(COUT, 'utf8')) : null;
+  if (old && old.h === ch && old.kid === ck.kid) { log('Customer portal: no change.'); return; }
+  const at = NOW.toISOString();
+  writeFileSync(COUT, JSON.stringify({ v: 2, kid: ck.kid, h: ch, at, box: sealForTeam(ck.pub, Buffer.from(JSON.stringify({ ...data, asOf: at }))) }) + '\n');
+  log(`Customer portal: customer/data.json updated (${data.cm.length} + ${data.rm.length} rows).`);
+}
+
+if (argv.includes('--print-customer')) { console.log(JSON.stringify(customerData(), null, 1)); process.exit(0); }
 if (argv.includes('--print')) { console.log(JSON.stringify(status, null, 1)); process.exit(0); }
 log(`Read ${Object.keys(books).length} sheets: ${cm.rows.length} + ${rm.rows.length} + ${eq.rows.length} + ${fda.rows.length} rows.`);
+try { publishCustomer(); } catch (e) { console.log(`::warning::Customer portal not updated: ${e.message}`); }
 if (!existsSync(KEYS)) { console.log('::warning::No logins yet (portal/keys.json): run portal-src/setup-logins.mjs. Nothing published.'); process.exit(0); }
 const keys = JSON.parse(readFileSync(KEYS, 'utf8'));
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;

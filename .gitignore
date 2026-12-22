@@ -4,5 +4,6 @@ node_modules/
 
 # Team portal: who has a login and the sheet ids stay on this computer
 portal-src/members.json
+portal-src/customer-members.json
 portal-src/sheets.json
 portal-src/status.json

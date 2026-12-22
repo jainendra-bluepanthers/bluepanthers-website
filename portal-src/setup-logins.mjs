@@ -4,6 +4,7 @@
 //   node portal-src/setup-logins.mjs                    add new people from members.json
 //   node portal-src/setup-logins.mjs --reset EMAIL      give someone a new password
 //   node portal-src/setup-logins.mjs --new-key          start over: new team key, everyone gets a password again
+//   add --customer to any of these                      logins for the customer portal (customer-members.json)
 //
 // members.json (this folder, never committed) lists who has a login: [{"name": "...", "email": "..."}].
 // Passwords are typed here (hidden) or made for you, and shown only in this terminal.
@@ -17,15 +18,18 @@ import { ITER, kidOf, slotId, newTeamKey, makeSlot, openSlot } from './lib.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SRC, '..');
-const KEYS = process.env.PORTAL_KEYS_FILE || join(ROOT, 'portal', 'keys.json');
-const MEMBERS = process.env.PORTAL_MEMBERS_FILE || join(SRC, 'members.json');
+// The customer portal has its own key and its own list, so its logins can never open the team's data.
+const CUSTOMER = process.argv.includes('--customer');
+const AREA = CUSTOMER ? 'customer' : 'portal', LIST = CUSTOMER ? 'customer-members.json' : 'members.json';
+const KEYS = process.env.PORTAL_KEYS_FILE || join(ROOT, AREA, 'keys.json');
+const MEMBERS = process.env.PORTAL_MEMBERS_FILE || join(SRC, LIST);
 const MIN_LEN = 12;
 
 const argv = process.argv.slice(2);
 const flag = f => argv.includes(f);
 const resets = argv.flatMap((a, i) => (a === '--reset' && argv[i + 1] ? [argv[i + 1].trim().toLowerCase()] : []));
 if (flag('--help') || flag('-h')) {
-  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
   process.exit(0);
 }
 
@@ -67,21 +71,21 @@ async function choosePassword(m) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 // ---------- main
-if (!existsSync(MEMBERS)) bye(`Missing ${MEMBERS}. Copy members.example.json to members.json and list the team.`);
+if (!existsSync(MEMBERS)) bye(`Missing ${MEMBERS}. Copy members.example.json to ${LIST} and list the team.`);
 let members;
-try { members = JSON.parse(readFileSync(MEMBERS, 'utf8')); } catch (e) { bye(`members.json is not valid JSON: ${e.message}`); }
+try { members = JSON.parse(readFileSync(MEMBERS, 'utf8')); } catch (e) { bye(`${LIST} is not valid JSON: ${e.message}`); }
 members = members.map(m => ({ name: String(m.name || '').trim(), email: String(m.email || '').trim().toLowerCase() }))
   .filter(m => m.email);
-if (!members.length) bye('members.json lists nobody.');
+if (!members.length) bye(`${LIST} lists nobody.`);
 const bad = members.find(m => !m.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email));
-if (bad) bye(`Check this entry in members.json: ${JSON.stringify(bad)}`);
-if (new Set(members.map(m => m.email)).size !== members.length) bye('An email appears twice in members.json.');
+if (bad) bye(`Check this entry in ${LIST}: ${JSON.stringify(bad)}`);
+if (new Set(members.map(m => m.email)).size !== members.length) bye(`An email appears twice in ${LIST}.`);
 
 const old = existsSync(KEYS) ? JSON.parse(readFileSync(KEYS, 'utf8')) : null;
 const ids = new Map(members.map(m => [slotId(m.email), m]));
 const removed = old ? old.slots.filter(s => !ids.has(s.id)).length : 0;
 const unknownReset = resets.find(e => !members.some(m => m.email === e));
-if (unknownReset) bye(`${unknownReset} is not in members.json.`);
+if (unknownReset) bye(`${unknownReset} is not in ${LIST}.`);
 
 let pub, priv, keep = [], targets;
 if (!old || removed || flag('--new-key')) {
@@ -111,6 +115,6 @@ const slots = [...keep];
 for (const m of targets) slots.push(makeSlot(m.email, m.name, await choosePassword(m), priv));
 const out = { v: 2, iter: ITER, kid: kidOf(pub), pub, slots: shuffle(slots) };
 writeFileSync(KEYS, JSON.stringify(out) + '\n');
-console.log(`\nSaved portal/keys.json (${slots.length} logins).`);
+console.log(`\nSaved ${AREA}/keys.json (${slots.length} logins).`);
 console.log('Next: commit and push it. The status refresh re-encrypts the data for these logins within a few minutes.');
 bye('', 0);
