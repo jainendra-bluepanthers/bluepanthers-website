@@ -52,7 +52,7 @@ nav a:hover{color:var(--navy)}nav a[aria-current]{color:var(--navy);border-color
 .hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
 .hero h1{color:#fff;font-size:clamp(40px,5.4vw,62px)}
 .hero p{color:#d5e0e8;font-size:18px;margin-top:18px;max-width:35em}
-.hero .btn{background:#fff;color:var(--navy);border-color:#fff;margin-top:26px}.hero .btn:hover{background:var(--sand)}.hero .btn.o{background:none;color:#fff}.hero .btn.o:hover{background:#ffffff1f}
+.hero .btn{background:#fff;color:var(--navy);border-color:#fff;margin-top:26px}.hero .btn:hover{background:var(--sand)}
 .next{border-left:1px solid #ffffff3d;padding-left:28px}.next h2{color:#fff;font-size:26px;margin-bottom:12px}
 .next li{display:grid;grid-template-columns:62px 1fr;gap:14px;padding:11px 0;border-top:1px solid #ffffff2b;font-size:14.5px;line-height:1.45;color:#d5e0e8}
 .next li b{color:#fff;display:block}.next .all{display:inline-block;color:#fff;font-weight:600;font-size:14.5px;margin-top:10px}.next time{color:var(--soft);font-weight:600}
@@ -106,7 +106,7 @@ button.co{background:none;border:0;padding:0;font-size:inherit}button.co:hover{t
 .row{border-bottom:1px solid var(--line)}
 .rb{width:100%;background:none;border:0;text-align:left;display:grid;grid-template-columns:minmax(0,1.5fr) 165px minmax(0,1.25fr) 24px;gap:6px 22px;padding:16px 0;align-items:start;line-height:1.5}
 .rb:hover .nm{text-decoration:underline}.nm{font-weight:600;font-size:16px;color:var(--navy);display:block}.rb small{display:block;font-size:13.5px;color:var(--muted)}
-.rb .pr{font-size:14.5px;color:var(--ink)}.rb .ar{color:var(--muted);transition:transform .15s;text-align:center;font-size:18px;line-height:1.4}.rb[aria-expanded=true] .ar{transform:rotate(90deg)}
+.cx{color:var(--muted)}.q1{display:block}.q1+.q1{margin-top:6px}.rb .pr{font-size:14.5px;color:var(--ink)}.rb .ar{color:var(--muted);transition:transform .15s;text-align:center;font-size:18px;line-height:1.4}.rb[aria-expanded=true] .ar{transform:rotate(90deg)}
 .st{font-size:14px;font-weight:600;color:var(--muted)}.st:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#aab6be;margin-right:8px;vertical-align:1px}
 .k-quoted,.k-tquoted,.k-sample,.k-sampleok,.k-trial,.k-approved{color:var(--green)}.k-quoted:before,.k-tquoted:before,.k-sample:before,.k-sampleok:before,.k-trial:before,.k-approved:before{background:var(--green)}
 .k-talking,.k-nda{color:var(--blue)}.k-talking:before,.k-nda:before{background:var(--blue)}.k-waiting{color:var(--accent)}.k-waiting:before{background:var(--accent)}
@@ -118,20 +118,11 @@ button.co{background:none;border:0;padding:0;font-size:inherit}button.co:hover{t
 .msg{background:#fff6e8;border-bottom:1px solid #f0d9b5;color:#7a4f17;padding:11px 0;font-size:14.5px}
 footer{background:var(--navy);color:#b9cad6;font-size:13.5px;padding:26px 0}footer .wrap{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between}footer .she{margin-bottom:10px}
 footer .ct{color:#fff;font-size:14.5px;margin-bottom:12px}footer a{color:var(--soft)}
-/* plan and actions */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}.two h2,.pl h2{font-size:30px}
-.pl{margin-top:44px}.pl>p,.two .in{color:var(--text);margin-top:6px;max-width:46em}
-.pl h3{font-size:16px;color:var(--navy);margin:26px 0 -4px}
-.steps{margin-top:18px;border-top:1px solid var(--navy)}.steps li{display:grid;grid-template-columns:120px 1fr 90px;gap:4px 22px;padding:15px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.steps time{font-weight:600;color:var(--navy)}.steps .nx{background:var(--sand);margin:0 -16px;padding:15px 16px}
-.tag{font-size:14px;font-weight:600;color:var(--muted);text-align:right}.tag.ok{color:var(--green)}.tag.now{color:var(--accent)}
-.act{margin-top:14px;border-top:1px solid var(--navy)}.act li{padding:13px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}.act small{display:block;color:var(--muted);font-size:13.5px}.act small.ok{color:var(--green);font-weight:600}
-.sand .act li{border-color:var(--sandl)}.act .co{font-weight:600;color:var(--navy);text-align:left;display:block}
 .lim{font-size:14.5px;color:var(--text);background:var(--tint);border-radius:4px;padding:14px 18px;margin:0 0 16px}.lim b{color:var(--navy)}.lim li+li{margin-top:6px}
 @media(max-width:1180px){
  .hrow{flex-wrap:wrap;gap:0 14px;padding-top:12px}.me{margin-left:auto;border:0;padding:0}.brand img{height:38px}.brand strong{font-size:22px}
  nav{order:3;width:calc(100% + 36px);margin:6px -18px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none;gap:22px}nav a{padding:10px 0 11px}
- .hero .wrap,.lead,.two{grid-template-columns:1fr}.next{border-left:0;padding-left:0}
+ .hero .wrap,.lead{grid-template-columns:1fr}.next{border-left:0;padding-left:0}
  .wk{grid-template-columns:minmax(0,1fr);gap:24px}.wl{position:static}.wl h2{display:none}.wl ul{display:flex;overflow-x:auto;gap:8px;margin:0 -18px;padding:0 18px 4px}.wl li{flex:none}.wl a{white-space:nowrap;border:1px solid #bcc8cf;border-radius:3px;padding:8px 13px}
  .past a{grid-template-columns:1fr auto}.past span{grid-column:1/-1;grid-row:2}
 }
@@ -143,7 +134,6 @@ footer .ct{color:#fff;font-size:14.5px;margin-bottom:12px}footer a{color:var(--s
  .lg tr{display:grid;grid-template-columns:62px 1fr;gap:1px 12px;padding:11px 0;border-bottom:1px solid var(--line)}.lg td{border:0;padding:0;width:auto!important}.lg td:nth-child(3){grid-column:2}
  .rb{grid-template-columns:1fr 20px;padding:15px 0}.rb>span:nth-child(2),.rb>span:nth-child(3){grid-column:1}.rb .ar{grid-row:1;grid-column:2}
  .mm li{grid-template-columns:1fr 1fr}.mm p,.mm .go{grid-column:1/-1}.mm .go{text-align:left}
- .steps li{grid-template-columns:1fr auto}.steps li>span:nth-child(2){grid-column:1/-1;grid-row:2}
  .dt{grid-template-columns:1fr;padding:20px 18px}.docs{padding:22px 20px}
  .tools input{max-width:none;flex-basis:100%}.pill{padding:9px 12px}
 }
@@ -208,7 +198,7 @@ async function load(){
   if(!D){const K=await get('keys.json');return K&&!parts(K).some(p=>p.kid===kid)?'relogin':'none'}
   if(D.h===H&&S)return 'same';
   const key=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,ub(D.box.w));
-  S={plan:[],todo:[],open:[],need:[],contact:[],meet:[],tz:{id:'America/Vancouver',name:'Vancouver'},...JSON.parse(td.decode(await gcm(key,D.box)))};H=D.h;return 'ok';
+  S={open:[],need:[],contact:[],meet:[],fx:null,tz:{id:'America/Vancouver',name:'Vancouver'},...JSON.parse(td.decode(await gcm(key,D.box)))};H=D.h;return 'ok';
 }
 
 /* ---------- helpers */
@@ -220,12 +210,20 @@ const tue=s=>add(s,-((new Date(T(s)).getUTCDay()+5)%7)); // the Tuesday a date's
 const wd=s=>DAY[new Date(T(s)).getUTCDay()];
 const cnt=(R,f)=>R.filter(f).length,pl=(n,w,m)=>`${n} ${n===1?w:m||w+'s'}`;
 const list=A=>A.length<2?A.join(''):A.slice(0,-1).join(', ')+' and '+A[A.length-1];
-const money=(p,c)=>(c==='USD'?'US$':'₹')+p.toLocaleString(c==='USD'?'en-US':'en-IN',{maximumFractionDigits:2});
+const SIGN={INR:'₹',USD:'US$',CAD:'CA$'};
+const money=(p,c)=>{const big=p>=100&&c!=='USD';return SIGN[c]+p.toLocaleString(c==='INR'?'en-IN':'en-US',{minimumFractionDigits:c==='CAD'&&!big?2:0,maximumFractionDigits:big?0:2})};
+/** A quoted amount in the other currencies: rupees to CA$, US$ to rupees and CA$. Empty without a rate. */
+const others=(p,c)=>!S.fx?[]:c==='INR'?[money(p*S.fx.inr,'CAD')]:[money(p*S.fx.usd/S.fx.inr,'INR'),money(p*S.fx.usd,'CAD')];
+const also=(p,c)=>{const o=others(p,c);return o.length?`≈${o.join(', ')}`:''};
+/** Text from the log: each ₹ or US$ price in it gets the other currency behind it. Sums such as US$10M are left alone. */
+const cur=s=>String(s??'').replace(/(₹|US\$)\s?(\d[\d,]*(?:\.\d+)?)(?![\d,.]*\d)(?!\s?(?:[MK]|million|lakh|crore|cr)\b)(\/kg)?/gi,(m,a,n,k)=>{const o=also(+n.replace(/,/g,''),a==='₹'?'INR':'USD');return o?`${m} (${o}${k||''})`:m});
+const tx=s=>esc(cur(s));
+const rate=()=>S.fx?`CA$ amounts are approximate, at the Bank of Canada rate of ${fmt(S.fx.d,1)}: ₹1 = CA$${S.fx.inr}, US$1 = CA$${S.fx.usd}. The supplier’s own currency comes first.`:'';
 const uc=s=>s.charAt(0).toUpperCase()+s.slice(1),short=s=>s.replace(/\s*\([^)]*\)/g,'').replace(/\s+(Pvt|Private)?\s*(Ltd|Limited)\.?$/i,'');
 const mats=()=>[...new Set(S.rm.map(r=>r.mat))];
 const TYPE={enquiry:'Enquiry sent',followup:'Follow-up sent',reply:'Reply received',quote:'Quote received',tquote:'Trial quote received',document:'Certificate received',sample:'Sample',meeting:'Meeting',agreement:'Agreement signed',trial:'Trial',milestone:'Milestone',closed:'Closed',bounced:'Not reached',planned:'Planned'};
 const RANK=['approved','trial','sampleok','sample','quoted','tquoted','nda','talking','waiting','noreply','closed','unreached','listed'];
-const TABS={home:'Home',plan:'Plan',meetings:'Meetings',weekly:'Weekly updates',materials:'Raw materials',manufacturing:'Contract manufacturing'};
+const TABS={home:'Home',meetings:'Meetings',weekly:'Weekly updates',materials:'Raw materials',manufacturing:'Contract manufacturing'};
 const st=r=>`<span class="st k-${esc(r.k)}">${esc(r.label)}</span>`;
 const ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const DOC=e=>e.t==='document'?'See the COA':'Open the quotation';
@@ -243,7 +241,7 @@ const coming=()=>{const M=ahead().filter(m=>m.k!=='off').map(m=>({d:isoDay(m.s),
 const of=(r,E)=>E.filter(e=>e.co===r.co&&e.mat===(r.mat||''));
 /** Lowest and highest price per kg of a material, per currency. */
 function range(R){const Q=R.flatMap(r=>r.quotes||[]);
-  return ['INR','USD'].map(c=>{const P=Q.filter(q=>q.c===c).map(q=>q.p);if(!P.length)return '';const a=Math.min(...P),b=Math.max(...P);return money(a,c)+(b>a?' to '+money(b,c):'')}).filter(Boolean).join('; ')}
+  return ['INR','USD'].map(c=>{const P=Q.filter(q=>q.c===c).map(q=>q.p);if(!P.length)return '';const a=Math.min(...P),b=Math.max(...P);const A=others(a,c),B=others(b,c);return money(a,c)+(b>a?' to '+money(b,c):'')+(A.length?` (≈${A.map((x,i)=>x+(b>a?' to '+B[i]:'')).join('; ')})`:'')}).filter(Boolean).join('; ')}
 
 /* ---------- weeks: Tuesday to Monday */
 function weeks(){const E=S.log.filter(e=>e.t!=='planned'&&e.d<=today());if(!E.length)return [];
@@ -256,28 +254,22 @@ function tally(E){const c=t=>cnt(E,e=>e.t===t),q=c('quote'),tq=c('tquote');
 function saying(w){const s=S.log.find(e=>e.t==='summary'&&tue(e.d)===w.d);if(s)return s.u;const E=inWeek(done(),w);return E.length?uc(list(tally(E)))+'.':'No updates recorded yet.'}
 
 /* ---------- home */
-const evItem=(e,co=true)=>`<li><time datetime="${e.d}">${fmt(e.d)}</time><div>${co?`<b>${esc(short(e.co))}</b>${e.mat?`, ${esc(e.mat.toLowerCase())}`:''}<p>`:'<p>'}<span class="ty">${TYPE[e.t]}</span>${e.u?'. '+esc(e.u):''}${e.l?` ${ext(e.l,DOC(e))}`:''}</p></div></li>`;
-const actItem=x=>`<li>${esc(x.u)}<small${x.ok?' class="ok"':''}>${[x.mat,x.ok?'Done'+(x.d?' '+fmt(x.d):''):x.d?'Due '+fmt(x.d):''].filter(Boolean).map(esc).join(' · ')}</small></li>`;
-const field=x=>x.mat||'Contract manufacturing';
-const ptItem=(x,g)=>`<li>${[...S.cm,...S.rm].some(r=>r.co===x.co&&(r.mat||'')===x.mat)?coBtn({...x,on:true}):''}${esc(x.u)}${x.ok?'<small class="ok">Settled</small>':g?'':`<small>${esc(field(x))}</small>`}</li>`;
-const more=(R,n,w)=>`<p style="margin-top:14px"><a class="lnk" href="#plan">${R.length>n?`See all ${R.length} ${w}s`:'See the plan and all actions'}</a></p>`;
+const evItem=(e,co=true)=>`<li><time datetime="${e.d}">${fmt(e.d)}</time><div>${co?`<b>${esc(short(e.co))}</b>${e.mat?`, ${esc(e.mat.toLowerCase())}`:''}<p>`:'<p>'}<span class="ty">${TYPE[e.t]}</span>${e.u?'. '+tx(e.u):''}${e.l?` ${ext(e.l,DOC(e))}`:''}</p></div></li>`;
 function vHome(){
   const W=weeks(),w=W[0],E=done(),N=coming(),first=who.split(' · ')[0].split(' ')[0];
   const key=E.filter(e=>['quote','tquote','meeting','agreement','trial','milestone','sample'].includes(e.t)||e.t==='reply'&&e.v==='cm').slice(-6).reverse();
   const partner=S.cm.find(r=>['trial','approved'].includes(r.k))||S.cm.find(r=>r.k==='nda');
-  let h=`<section class="hero"><div class="wrap"><div><h1>Welcome, ${esc(first)}</h1><p>${w?esc(saying(w)):'Your project record starts here.'}</p><div style="display:flex;flex-wrap:wrap;gap:0 12px"><a class="btn" href="#weekly">Read this week’s update</a>${S.plan.length?'<a class="btn o" href="#plan">See the plan</a>':''}</div></div>`;
+  let h=`<section class="hero"><div class="wrap"><div><h1>Welcome, ${esc(first)}</h1><p>${w?tx(saying(w)):'Your project record starts here.'}</p><a class="btn" href="#weekly">Read this week’s update</a></div>`;
   if(N.length)h+=`<div class="next"><h2>Coming up</h2><ul>${N.slice(0,6).map(e=>`<li><time datetime="${e.d}">${fmt(e.d)}</time><div><b>${esc(short(e.co))}</b>${esc(e.u)}</div></li>`).join('')}</ul>${S.meet.length?'<a class="all" href="#meetings">See all your meetings</a>':''}</div>`;
   h+='</div></section>';
-  const you=S.todo.filter(x=>x.who==='cust'&&!x.ok),all=S.open.filter(x=>!x.ok),top=all.filter((x,i)=>all.findIndex(y=>field(y)===field(x))===i),pts=[...top,...all.filter(x=>!top.includes(x))]; // one per field first
-  if(you.length||pts.length)h+=`<section class="b sand"><div class="wrap two">${you.length?`<div><h2>What we need from you</h2><ul class="act">${you.slice(0,4).map(actItem).join('')}</ul>${more(you,4,'request')}</div>`:''}${pts.length?`<div><h2>Points still open</h2><ul class="act">${pts.slice(0,4).map(x=>ptItem(x)).join('')}</ul>${more(pts,4,'point')}</div>`:''}</div></section>`;
   h+='<section class="b"><div class="wrap lead"><div>';
   if(partner){const P=of(partner,E),ag=P.find(e=>e.t==='agreement'),q=P.filter(e=>e.t==='quote'||e.t==='tquote').pop();
-    h+=`<h2>${esc(short(partner.co))} is your ${partner.k==='approved'?'manufacturing':'trial'} partner</h2><dl class="facts"><dt>Status</dt><dd>${st(partner)}</dd>${partner.loc?`<dt>Location</dt><dd>${esc(partner.loc)}</dd>`:''}${partner.cap.length?`<dt>Dryers</dt><dd>${esc(partner.cap.join(', '))}</dd>`:''}${ag?`<dt>Agreement</dt><dd>${esc(ag.u)}, ${fmt(ag.d)}</dd>`:''}${q?`<dt>${q.t==='tquote'?'Trial offer':'Latest offer'}</dt><dd>${esc(q.u)}</dd>`:''}</dl><p style="margin-top:20px"><a class="lnk" href="#manufacturing">See all ${S.cm.length} plants we contacted</a></p>`}
+    h+=`<h2>${esc(short(partner.co))} is your ${partner.k==='approved'?'manufacturing':'trial'} partner</h2><dl class="facts"><dt>Status</dt><dd>${st(partner)}</dd>${partner.loc?`<dt>Location</dt><dd>${esc(partner.loc)}</dd>`:''}${partner.cap.length?`<dt>Dryers</dt><dd>${esc(partner.cap.join(', '))}</dd>`:''}${ag?`<dt>Agreement</dt><dd>${esc(ag.u)}, ${fmt(ag.d)}</dd>`:''}${q?`<dt>${q.t==='tquote'?'Trial offer':'Latest offer'}</dt><dd>${tx(q.u)}</dd>`:''}</dl><p style="margin-top:20px"><a class="lnk" href="#manufacturing">See all ${S.cm.length} plants we contacted</a></p>`}
   h+=`</div><div><h2>Latest news</h2><ul class="ev" style="margin-top:16px">${key.map(e=>evItem(e)).join('')||'<li class="empty">Nothing yet.</li>'}</ul></div></div></section>`;
   h+=`<section class="b" style="padding-top:0"><div class="wrap"><div class="sh"><h2>Suppliers so far</h2></div><table class="mt"><thead><tr><th></th><th class="num">Listed</th><th class="num">Contacted</th><th class="num">Replied</th><th class="num">Quoted</th><th style="padding-left:34px">${S.prices?'Price per kg, as quoted':'Status'}</th></tr></thead><tbody>${
     [...mats().map(m=>[m,S.rm.filter(r=>r.mat===m),'#materials/'+encodeURIComponent(m)]),['Contract manufacturers',S.cm,'#manufacturing']].map(([m,R,u])=>`<tr><td><b><a href="${u}">${esc(m)}</a></b></td><td class="num" data-l="Listed">${R.length}</td><td class="num" data-l="Contacted">${cnt(R,r=>r.ct)}</td><td class="num" data-l="Replied">${cnt(R,r=>r.rp)}</td><td class="num" data-l="Quoted">${cnt(R,r=>r.qt)}${R.some(r=>r.tq)?`<small class="tq">trial only</small>`:''}</td><td class="w" style="padding-left:34px">${m==='Contract manufacturers'?(partner?esc(short(partner.co))+' leads for the trial':''):cnt(R,r=>r.ct)?(S.prices?range(R)||'No quote yet':''):'Not started'}</td></tr>`).join('')}</tbody></table><p class="def">Contacted means our enquiry reached the company, including those we have since closed. A quote also counts as a reply.${S.cm.some(r=>r.tq)?' Trial only means a price for a trial run; no price for regular production yet.':''}</p></div></section>`;
   h+=S.sheet?`<section class="b" style="padding-top:0"><div class="wrap"><div class="docs"><div><h2>Quotations and certificates</h2><p>Every quoted price with its quotation and certificate of analysis, in one sheet.</p></div><div style="display:flex;flex-wrap:wrap;gap:10px">${ext(S.sheet,'Open the sheet').replace('<a ','<a class="btn" ')}${S.folder?ext(S.folder,'Open the COA folder').replace('<a ','<a class="btn g" '):''}</div></div></div></section>`:'';
-  if(W.length>1)h+=`<section class="b sand"><div class="wrap"><div class="sh"><h2>What we did in past weeks</h2></div><div class="past">${W.slice(1,4).map(x=>`<a href="#weekly/${x.d}"><b>${span(x)}</b><span>${esc(saying(x))}</span><i>Read the week</i></a>`).join('')}</div>${W.length>4?`<p style="margin-top:18px"><a class="lnk" href="#weekly">See all ${W.length} weeks</a></p>`:''}</div></section>`;
+  if(W.length>1)h+=`<section class="b sand"><div class="wrap"><div class="sh"><h2>What we did in past weeks</h2></div><div class="past">${W.slice(1,4).map(x=>`<a href="#weekly/${x.d}"><b>${span(x)}</b><span>${tx(saying(x))}</span><i>Read the week</i></a>`).join('')}</div>${W.length>4?`<p style="margin-top:18px"><a class="lnk" href="#weekly">See all ${W.length} weeks</a></p>`:''}</div></section>`;
   return h}
 
 /* ---------- meetings */
@@ -289,27 +281,18 @@ function vMeet(){
   <h2 style="font-size:30px;margin-top:34px">Upcoming</h2>${U.length?`<ul class="mm">${U.map(m=>`<li class="${m.k}">${two?when(m,S.tz.id,S.tz.name+' time'):''}${when(m,IST,'India time')}<p><b>${esc(short(m.w))}</b>${esc(m.u)}<span class="ms ${m.k}">${MS[m.k]}</span></p><span class="go">${m.l?ext(m.l,'Join').replace('<a ','<a class="btn" '):m.k==='tbc'?'<small>Link to follow</small>':''}</span></li>`).join('')}</ul>`:'<p class="empty">No meetings are planned with you at the moment.</p>'}
   ${P.length?`<h2 style="font-size:30px;margin-top:44px">Past meetings</h2><ul class="ev" style="margin-top:14px">${P.map(m=>`<li><time datetime="${m.s}">${fmt(isoDay(m.s))}</time><div><b>${esc(short(m.w))}</b><p>${esc(m.u)}</p></div></li>`).join('')}</ul>`:''}</div>`}
 
-/* ---------- plan and actions */
-function vPlan(){
-  const t=today(),nx=S.plan.find(x=>!x.ok),org=who.split(' · ')[1]||'you',side=(w,h,p)=>{const R=S.todo.filter(x=>x.who===w).sort((a,b)=>a.ok-b.ok);return `<div><h2>${esc(h)}</h2><p class="in">${p}</p>${R.length?`<ul class="act">${R.map(actItem).join('')}</ul>`:'<p class="empty">Nothing open.</p>'}</div>`};
-  const O=[...S.open].sort((a,b)=>a.ok-b.ok);
-  return `<div class="wrap page"><h1 class="pt">Plan and actions</h1><p class="sum">Where the project is going, who does what next, and what is not settled yet.</p>
-  ${S.plan.length?`<div class="pl" style="margin-top:30px"><h2>Plan</h2><ol class="steps">${S.plan.map(x=>`<li${x===nx?' class="nx"':''}><time datetime="${x.d}">${fmt(x.d,1)}</time><span>${esc(x.u)}</span><span class="tag${x.ok?' ok':x===nx?' now':''}">${x.ok?'Done':x.d<t?'Late':x===nx?'Next':'Planned'}</span></li>`).join('')}</ol><p class="def">Dates still to come are targets.</p></div>`:''}
-  <div class="pl two">${side('cust','With '+org,'What we need from you to keep the plan.')}${side('ours','With Blue Panthers','What we are working on for you.')}</div>
-  ${O.length?`<div class="pl"><h2>Open points</h2><p>What does not fit your limits yet, or still needs an answer.</p>${[...new Set(O.map(field))].map(f=>`<h3>${esc(f)}</h3><ul class="act">${O.filter(x=>field(x)===f).map(x=>ptItem(x,true)).join('')}</ul>`).join('')}</div>`:''}</div>`}
-
 /* ---------- weekly report */
 const coBtn=e=>e.on?`<button class="co" type="button" data-go="${esc(e.v+'|'+e.mat+'|'+e.co)}">${esc(short(e.co))}</button>`:`<span class="co">${esc(e.co)}</span>`;
 /** Companies that got the same message on the same day share one line. */
 const merge=E=>{const M=new Map();for(const e of E){const k=[e.d,e.t,e.u,e.l].join('|');M.has(k)?M.get(k).push(e):M.set(k,[e])}return [...M.values()]};
-const logTable=E=>`<table class="lg"><thead hidden><tr><th>Date</th><th>Company</th><th>Update</th></tr></thead><tbody>${merge(E).map(([e,...x])=>`<tr><td>${wd(e.d)} ${+e.d.slice(8)}</td><td>${[e,...x].map(coBtn).join('<br>')}</td><td><span class="ty">${TYPE[e.t]}.</span> ${esc(e.u)}${e.l?` ${ext(e.l,DOC(e))}`:''}</td></tr>`).join('')}</tbody></table>`;
+const logTable=E=>`<table class="lg"><thead hidden><tr><th>Date</th><th>Company</th><th>Update</th></tr></thead><tbody>${merge(E).map(([e,...x])=>`<tr><td>${wd(e.d)} ${+e.d.slice(8)}</td><td>${[e,...x].map(coBtn).join('<br>')}</td><td><span class="ty">${TYPE[e.t]}.</span> ${tx(e.u)}${e.l?` ${ext(e.l,DOC(e))}`:''}</td></tr>`).join('')}</tbody></table>`;
 function vWeekly(arg){
   const W=weeks();if(!W.length)return '<div class="wrap page"><h1 class="pt">Weekly updates</h1><p class="empty">The first weekly update will appear here.</p></div>';
   const i=Math.max(0,W.findIndex(x=>x.d===arg)),w=W[i],E=inWeek(done(),w),N=w.now?coming().filter(e=>e.d<=add(w.end,7)):[];
   const cm=E.filter(e=>e.v==='cm'),rm=E.filter(e=>e.v==='rm'),M=[...new Set([...mats(),...rm.map(e=>e.mat)])].filter(m=>rm.some(e=>e.mat===m));
   const nav=x=>`<a href="#weekly/${x.d}"${x===w?' aria-current="page"':''}>${span(x)}<small>${x.now?'This week, so far':'Week '+x.n}</small></a>`;
   return `<div class="wrap page wk"><aside class="wl"><h2>Weekly updates</h2><ul>${W.map(x=>`<li>${nav(x)}</li>`).join('')}</ul></aside><article>
-  <div class="rh"><h1 class="pt">${wd(w.d)} ${fmt(w.d)} to ${wd(w.end)} ${fmt(w.end,1)}</h1><p class="say">${esc(saying(w))}</p>${E.length?`<p class="did">${uc(list(tally(E)))}.</p>`:''}<p class="noprint" style="margin-top:16px"><button class="lnk" type="button" id="pr">Print or save this week as PDF</button></p></div>
+  <div class="rh"><h1 class="pt">${wd(w.d)} ${fmt(w.d)} to ${wd(w.end)} ${fmt(w.end,1)}</h1><p class="say">${tx(saying(w))}</p>${E.length?`<p class="did">${uc(list(tally(E)))}.</p>`:''}<p class="noprint" style="margin-top:16px"><button class="lnk" type="button" id="pr">Print or save this week as PDF</button></p></div>
   ${N.length?`<div class="grp"><h2>Coming up</h2><ul class="ev" style="margin-top:12px">${N.map(e=>`<li><time datetime="${e.d}">${fmt(e.d)}</time><div><b>${esc(short(e.co))}</b><p>${esc(e.u)}</p></div></li>`).join('')}</ul></div>`:''}
   ${cm.length?`<div class="grp"><h2>Contract manufacturing</h2>${logTable(cm)}</div>`:''}
   ${rm.length?`<div class="grp"><h2>Raw materials</h2>${M.map(m=>`<h3>${esc(m)}</h3>${logTable(rm.filter(e=>e.mat===m))}`).join('')}</div>`:''}
@@ -321,21 +304,21 @@ let F={q:'',k:''},openRows=new Set();
 const key=r=>(S.cm.includes(r)?'cm':'rm')+'|'+(r.mat||'')+'|'+r.co;
 const STAT={quoted:['Quoted',r=>r.qt],talk:['In discussion',r=>['talking','nda','trial','approved','sample','sampleok'].includes(r.k)],wait:['Awaiting reply',r=>r.k==='waiting'],closed:['Closed',r=>['closed','noreply','unreached'].includes(r.k)],listed:['Not contacted yet',r=>r.k==='listed']};
 function row(r,E){
-  const id=key(r),on=openRows.has(id),H=of(r,E).reverse(),N=of(r,coming()),Q=r.quotes||[],L=H[0],D=H.filter(e=>e.l),cm=!('mat' in r),lq=H.find(e=>e.t==='quote'),O=of(r,S.open).filter(e=>!e.ok);
-  const mid=Q.length?Q.slice(0,2).map(q=>`${money(q.p,q.c)}/kg${q.g?` <small style="display:inline">${esc(q.g)}</small>`:''}`).join('<br>')+(Q.length>2?`<small>and ${Q.length-2} more</small>`:''):cm&&r.cap.length?`<small>Published capacity</small>${esc(r.cap.slice(0,3).join(', '))}`:'';
+  const id=key(r),on=openRows.has(id),H=of(r,E).reverse(),N=of(r,coming()),Q=r.quotes||[],L=H[0],D=H.filter(e=>e.l),cm=!('mat' in r),lq=H.find(e=>e.t==='quote'),O=of(r,S.open);
+  const mid=Q.length?Q.slice(0,2).map(q=>`<span class="q1">${money(q.p,q.c)}/kg${also(q.p,q.c)?` <span class="cx">${also(q.p,q.c)}</span>`:''}${q.g?`<small>${esc(uc(q.g))}</small>`:''}</span>`).join('')+(Q.length>2?`<small>and ${Q.length-2} more</small>`:''):cm&&r.cap.length?`<small>Published capacity</small>${esc(r.cap.slice(0,3).join(', '))}`:'';
   let h=`<div class="row"><button class="rb" type="button" data-row="${esc(id)}" aria-expanded="${on}"><span><span class="nm">${esc(r.co)}</span><small>${esc([r.loc,r.type].filter(Boolean).join(' · '))}</small></span><span>${st(r)}${L?`<small>Last update ${fmt(L.d)}</small>`:''}</span><span class="pr">${mid}</span><span class="ar" aria-hidden="true">›</span></button>`;
   if(on){const left=[];
     if(r.note)left.push(`<p>${esc(r.note)}</p>`);
-    if(Q.length)left.push(`<h4>Quoted price per kg${lq?`, ${fmt(lq.d)}`:''}</h4><table>${Q.map(q=>`<tr><td>${esc(uc(q.g||'Standard grade'))}</td><td class="num">${money(q.p,q.c)}</td></tr>`).join('')}</table>`);
+    if(Q.length)left.push(`<h4>Quoted price per kg${lq?`, ${fmt(lq.d)}`:''}</h4><table>${Q.map(q=>`<tr><td>${esc(uc(q.g||'Standard grade'))}</td><td class="num">${money(q.p,q.c)}</td>${others(q.p,q.c).map(x=>`<td class="num cx">≈${x}</td>`).join('')}</tr>`).join('')}</table>`);
     if(cm&&r.cap.length)left.push(`<h4>Dryer capacity, as published</h4><p>${esc(r.cap.join(', '))}</p>`);
     if(r.cert.length)left.push(`<h4>Certifications, as stated by the company</h4><p>${esc(r.cert.join(', '))}</p>`);
-    if(r.fit&&r.fit.length)left.push(`<h4>Our assessment</h4>${r.fit.map(x=>`<p>${esc(x)}</p>`).join('')}`);
+    if(r.fit&&r.fit.length)left.push(`<h4>Our assessment</h4>${r.fit.map(x=>`<p>${tx(x)}</p>`).join('')}`);
     if(r.ppl&&r.ppl.length)left.push(`<h4>Contact</h4>${r.ppl.map(x=>`<p>${esc(x)}</p>`).join('')}`);
     if(D.length)left.push(`<h4>Documents</h4><ul class="dl">${D.map(e=>`<li>${ext(e.l,(e.t==='document'?e.u||'Certificate':'Quotation')+', '+fmt(e.d))}</li>`).join('')}</ul>`);
-    if(O.length)left.unshift(`<h4>Still open</h4>${O.map(e=>`<p>${esc(e.u)}</p>`).join('')}`);
+    if(O.length)left.unshift(`<h4>Still open</h4>${O.map(e=>`<p>${tx(e.u)}</p>`).join('')}`);
     if(N.length)left.push(`<h4>Next</h4>${N.map(e=>`<p>${fmt(e.d)}: ${esc(e.u)}</p>`).join('')}`);
     if(!left.length)left.push(`<p>${r.k==='listed'?'On our list as an option. We have not written to them yet.':'No price or certificate from them yet.'}</p>`);
-    h+=`<div class="dt"><div>${left.map(x=>`<div class="blk">${x}</div>`).join('')}</div><div><h4>History</h4>${H.length?`<ul class="ev">${H.map(e=>evItem(e,false)).join('')}</ul>`:'<p>No contact yet.</p>'}${(r.act||[]).length+(r.rem||[]).length?`<details><summary>Our working notes (${r.act.length+r.rem.length})</summary><p class="small">Copied from our tracker as written, newest first.</p><ul class="nt">${[...r.act,...r.rem].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div></div>`}
+    h+=`<div class="dt"><div>${left.map(x=>`<div class="blk">${x}</div>`).join('')}</div><div><h4>History</h4>${H.length?`<ul class="ev">${H.map(e=>evItem(e,false)).join('')}</ul>`:'<p>No contact yet.</p>'}${(r.act||[]).length+(r.rem||[]).length?`<details><summary>Our working notes (${r.act.length+r.rem.length})</summary><p class="small">Copied from our tracker as written, newest first.</p><ul class="nt">${[...r.act,...r.rem].map(x=>`<li>${tx(x)}</li>`).join('')}</ul></details>`:''}</div></div>`}
   return h+'</div>'}
 const hit=r=>(!F.q||`${r.co} ${r.loc} ${r.mat||''}`.toLowerCase().includes(F.q.toLowerCase()))&&(!F.k||STAT[F.k][1](r));
 const sorted=(R,E)=>{const l=r=>of(r,E).pop()?.d||'';return R.map(r=>[r,l(r)]).sort((a,b)=>RANK.indexOf(a[0].k)-RANK.indexOf(b[0].k)||b[1].localeCompare(a[1])).map(x=>x[0])};
@@ -353,13 +336,13 @@ function vPlants(){
 
 /* ---------- pages */
 let view='home',arg='';
-const V={home:vHome,plan:vPlan,meetings:vMeet,weekly:vWeekly,materials:vMaterials,manufacturing:vPlants};
+const V={home:vHome,meetings:vMeet,weekly:vWeekly,materials:vMaterials,manufacturing:vPlants};
 const fill=()=>{const t=$('#ls');if(t)t.innerHTML=lists()};
 function render(){
   const [name,org]=who.split(' · ');$('#me').innerHTML=`<b>${esc(name)}</b>`;
   $('#nav').innerHTML=Object.entries(TABS).map(([k,l])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${l}</a>`).join('');
   const z=(tz,c)=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:tz}).format(new Date(S.asOf))+' '+c;
-  $('#asof').innerHTML=`<span>Confidential. Prepared for ${esc(org||'the customer')} by Blue Panthers Manufacturing Private Limited.</span><span>Last updated ${S.tz.id===IST?'':z(S.tz.id,esc(S.tz.name))+', '}${z(IST,'India')}. Dates are India dates.</span>`;
+  $('#asof').innerHTML=`<span>Confidential. Prepared for ${esc(org||'the customer')} by Blue Panthers Manufacturing Private Limited.</span><span>Last updated ${S.tz.id===IST?'':z(S.tz.id,esc(S.tz.name))+', '}${z(IST,'India')}. Dates are India dates.</span>${S.fx?`<span>${rate()}</span>`:''}`;
   $('#ct').innerHTML=S.contact.length?`<span>Your contact${S.contact.length>1?'s':''}: ${S.contact.map(c=>`${esc(c.n)}, ${esc(c.r)}, <a href="mailto:${esc(c.e)}">${esc(c.e)}</a>`).join('; ')}</span>`:'';
   $('#view').innerHTML=V[view](arg)}
 function route(keep){let [v,a='']=location.hash.slice(1).split('/');try{a=decodeURIComponent(a)}catch(e){a=''}if(!V[v])v='home';

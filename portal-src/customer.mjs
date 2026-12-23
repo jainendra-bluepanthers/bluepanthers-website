@@ -17,7 +17,7 @@
 //
 // The history comes from the "Portal log" tab of each tracker: one dated line per event, written for
 // the customer (Date, Company, Material, Type, Update, Link).
-// The same tab holds the plan, the open actions and the open points (see SIDE below).
+// The same tab holds the open points, the assessments and the limits (see SIDE below).
 // Lines with contact details, an unknown type or no date are left out, and only Google Drive links
 // that are not one of the team's own trackers are kept.
 //
@@ -93,11 +93,13 @@ const EVENTS = [
   [/^trial/i, 'trial'], [/^milestone/i, 'milestone'], [/^closed/i, 'closed'], [/^not reached/i, 'bounced'], [/^planned/i, 'planned'],
   [/^week summary/i, 'summary'], [/^(quotation )?sheet/i, 'sheet'],
 ];
-// Lines that are not history. Date: the target or due date (may be empty for all but a step). "done" at the end
-// of the type marks it finished. Assessment replaces our tracker remark on that company, Requirement is the
-// customer's own limit for a material, Contact is the person to write to (Company = name, Link = email).
+// Lines that are not history. Open point: what is still to be settled with a company in the lists ("closed" or "done"
+// at the end of the type takes it off the page). Assessment replaces our tracker remark on that company, Requirement is
+// the customer's own limit for a material, Contact is the person to write to (Company = name, Link = email).
+// Exchange rate (Update: "₹1 = CA$0.0155; US$1 = CA$1.43") lets the page show prices in both currencies; the latest date counts.
+// Steps and actions are the team's own planning: read past, never published.
 const SIDE = [
-  [/^step/i, 'plan'], [/^customer action/i, 'cust'], [/^our action/i, 'ours'], [/^open point/i, 'open'],
+  [/^exchange rate/i, 'rate'], [/^(step|customer action|our action)/i, 'team'], [/^open point/i, 'open'],
   [/^assessment/i, 'assess'], [/^requirement/i, 'need'], [/^contact/i, 'contact'],
 ];
 // The "Meetings" tab: only meetings the customer takes part in. Times are typed in India time.
@@ -124,25 +126,26 @@ const ZONE = v => /^[A-Za-z_]+(\/[A-Za-z_]+)*$/.test(v?.id || '') && /^[A-Za-z .
 const MAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
 const LINK = /^https:\/\/(?:drive|docs)\.google\.com\/[\w\-./?=&#%]+$/;
 const PRICE = /₹|\bRs\b|\bINR\b|US\$|\bUSD\b|\bEUR\b|€|\$/i;
-function side(entries, { showPrices, hidden }) {
-  const out = { plan: [], todo: [], open: [], need: [], contact: [] }, assess = new Map();
+function side(entries, { showPrices, hidden, known }) {
+  const out = { open: [], need: [], contact: [], fx: null }, assess = new Map();
   let used = 0;
   for (const e of entries) {
     const type = String(e.type || '').trim(), t = SIDE.find(([re]) => re.test(type))?.[1];
     if (!t) continue;
-    const co = text(e.co, 90), mat = text(e.mat, 40), u = text(e.u, 320), ok = /\b(done|closed|settled)$/i.test(type);
-    const d = /^\d{4}-\d\d-\d\d$/.test(e.d || '') ? e.d : '';
+    if (t === 'team' || t === 'open' && /\b(done|closed|settled)$/i.test(type)) { used++; continue; }
+    if (t === 'rate') {
+      const [inr, usd] = [/(?:₹|INR|Rs\.?)\s*1\s*=\s*(?:CA\$|CAD)\s*(\d*\.?\d+)/i, /(?:US\$|USD)\s*1\s*=\s*(?:CA\$|CAD)\s*(\d*\.?\d+)/i].map(re => +(String(e.u).match(re)?.[1] || 0));
+      if (showPrices && /^\d{4}-\d\d-\d\d$/.test(e.d || '') && inr > 0 && usd > 0 && !(out.fx?.d > e.d)) out.fx = { d: e.d, inr, usd };
+      used++; continue;
+    }
+    const co = text(e.co, 90), mat = text(e.mat, 40), u = text(e.u, 320);
     if (!u || hidden.has(`${co}|${mat}`) || !showPrices && PRICE.test(u)) continue;
-    if (t === 'plan') { if (!d) continue; out.plan.push({ d, u, ok }); }
-    else if (t === 'cust' || t === 'ours') out.todo.push({ d, who: t, mat, u, ok });
-    else if (t === 'open') out.open.push({ v: e.v, co, mat, u, ok });
+    if (t === 'open') { if (known.has(`${co}|${mat}`)) out.open.push({ v: e.v, co, mat, u }); }
     else if (t === 'need') out.need.push({ mat, u });
     else if (t === 'assess') { const k = `${co}|${mat}`; assess.set(k, [...(assess.get(k) || []), u]); }
     else { if (!co || !MAIL.test(e.l || '')) continue; out.contact.push({ n: co, r: u, e: e.l }); }
     used++;
   }
-  const late = (a, b) => (a.d || '9999').localeCompare(b.d || '9999');
-  out.plan.sort(late); out.todo.sort(late);
   return { out, assess, used };
 }
 const EMPTY = /^([\w ]+: )?(ask|unknown|n\/a|none|tbc)\.?$/i; // a remark that says nothing
@@ -201,7 +204,7 @@ export function buildCustomer({ cm, rm, extras = new Map(), showPrices = false, 
   const keep = r => real(r) && !extra(r).hide;
   const rows = [...cm, ...rm].filter(keep), hidden = new Set([...cm, ...rm].filter(r => !keep(r)).map(id));
   const H = history(log, { showPrices, hidden, banned, known: new Set(rows.map(id)) });
-  const X = side(log, { showPrices, hidden });
+  const X = side(log, { showPrices, hidden, known: new Set(rows.map(id)) });
   const mine = new Map(rows.map(r => [id(r), []]));
   for (const e of H.log) mine.get(`${e.co}|${e.mat}`)?.push(e);
   const common = r => {
@@ -248,9 +251,7 @@ const RULES = {
   cm: { ...COMMON, tier: v => [1, 2, 3, 4].includes(v), cap: v => Array.isArray(v) && v.every(x => /^[\d,.]+(–[\d,.]+)? (kg|L)\/h$/.test(x)) },
   rm: { ...COMMON, mat: S, type: v => v === '' || v.split(' / ').every(x => typeNames.includes(x)) },
   log: { d: v => v !== '' && D(v), v: v => v === 'cm' || v === 'rm', co: S, mat: S, t: v => EVENTS.some(e => e[1] === v), u: S, l: v => v === '' || LINK.test(v), on: Y },
-  plan: { d: v => v !== '' && D(v), u: S, ok: Y },
-  todo: { d: D, who: v => v === 'cust' || v === 'ours', mat: S, u: S, ok: Y },
-  open: { v: v => v === 'cm' || v === 'rm', co: S, mat: S, u: S, ok: Y },
+  open: { v: v => v === 'cm' || v === 'rm', co: S, mat: S, u: S },
   need: { mat: S, u: S },
   meet: { s: v => UTC.test(v), e: v => UTC.test(v), w: S, u: S, k: v => ['ok', 'tbc', 'off'].includes(v), l: v => v === '' || JOIN.test(v) },
   quote: { p: v => typeof v === 'number', c: v => v === 'INR' || v === 'USD', g: v => S(v) && v.length <= 60 },
@@ -263,7 +264,7 @@ function same(row, rule, where) {
   }
 }
 export function checkCustomer(d) {
-  const top = ['prices', 'sheet', 'folder', 'trk', 'cm', 'rm', 'log', 'plan', 'todo', 'open', 'need', 'contact', 'meet', 'tz'];
+  const top = ['prices', 'sheet', 'folder', 'trk', 'cm', 'rm', 'log', 'open', 'need', 'contact', 'meet', 'tz', 'fx'];
   for (const k of Object.keys(d)) if (!top.includes(k)) throw new Error(`customer data: "${k}" is not on the allow-list`);
   for (const r of d.cm) same(r, RULES.cm, 'cm');
   for (const r of d.rm) {
@@ -274,12 +275,14 @@ export function checkCustomer(d) {
   }
   if ([d.sheet, d.folder].some(l => l && !LINK.test(l))) throw new Error('customer data: "sheet" or "folder" has an unexpected value');
   for (const k of Object.keys(d.trk)) if (!['cm', 'rm'].includes(k) || d.trk[k] && !LINK.test(d.trk[k])) throw new Error('customer data: "trk" has an unexpected value');
-  for (const k of ['plan', 'todo', 'open', 'need']) for (const e of d[k]) {
+  for (const k of ['open', 'need']) for (const e of d[k]) {
     same(e, RULES[k], k);
     if (!d.prices && PRICE.test(e.u)) throw new Error('customer data: prices are switched off');
   }
   for (const e of d.meet) same(e, RULES.meet, 'meet');
   if (Object.keys(d.tz).join() !== 'id,name' || !ZONE(d.tz)) throw new Error('customer data: "tz" has an unexpected value');
+  const N = v => typeof v === 'number' && v > 0;
+  if (d.fx && (!d.prices || Object.keys(d.fx).join() !== 'd,inr,usd' || !D(d.fx.d) || !N(d.fx.inr) || !N(d.fx.usd))) throw new Error('customer data: "fx" has an unexpected value');
   for (const c of d.contact) if (Object.keys(c).join() !== 'n,r,e' || !S(c.n) || !S(c.r) || !MAIL.test(c.e)) throw new Error('customer data: "contact" has an unexpected value');
   for (const e of d.log) {
     same(e, RULES.log, 'log');

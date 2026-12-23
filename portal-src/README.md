@@ -2,7 +2,7 @@
 
 A login page where the team sees where we are on contract manufacturing, raw materials and
 plant equipment. It reads the tracker Google Sheets by itself: edit a sheet, and the portal
-shows the change at the next refresh (usually within 15-30 minutes). Nobody needs to publish anything for that.
+shows the change at the next refresh (GitHub can take several hours; a push or "Run workflow" on the Actions page does it at once). Nobody needs to publish anything for that.
 
 The repository is public, so everything committed here is either generic code or encrypted.
 
@@ -39,7 +39,7 @@ working once the refresh runs.
 A separate page for a customer, with its own key, logins and data file. A customer login cannot open the
 team's data: `customer/data.json` never contains it.
 
-- **What it shows**: Home, Plan and actions, Meetings, Weekly updates (Tuesday to Monday, past weeks included), Raw materials and Contract
+- **What it shows**: Home, Meetings, Weekly updates (Tuesday to Monday, past weeks included), Raw materials and Contract
   manufacturing. Only the raw material and contract manufacturer trackers are read; the cost tabs and all other trackers are not.
 - **The history** comes from the tab `Portal log` in each of the two trackers, one line per event, with the columns
   `Date | Company | Material | Type | Update | Link`. Company and Material are spelled as in the main tab.
@@ -47,11 +47,12 @@ team's data: `customer/data.json` never contains it.
   Closed, Not reached, Planned (still to come), Week summary (one or two sentences, dated any day of that week),
   Quotation sheet and COA folder (their address goes in Link). A line without a known type or a date is left out, and the Action log says how many.
   Link takes only Google Drive or Docs addresses.
-- **Plan, actions and open points** are lines in the same tab, and are kept up to date by editing them:
-  `Step` (Date = target date), `Customer action` and `Our action` (Date = due date, may be empty), `Open point` (Company and Material as in
-  the main tab), `Assessment` (shown instead of our own remark on that company), `Requirement` (the customer's limits for a Material),
-  `Contact` (Company = name, Update = role, Link = email address). When something is finished, add the word `done` to its type
-  (`Step done`, `Customer action done`, `Our action done`) or write `Open point closed`; or delete the line.
+- **Other lines in the same tab**: `Open point` (Company and Material as in the main tab; shown in that company's details, and taken off
+  when its type becomes `Open point closed`), `Assessment` (shown instead of our own remark on that company), `Requirement` (the
+  customer's limits for a Material), `Contact` (Company = name, Update = role, Link = email address).
+  `Exchange rate` (Date = date of the rate, Update = `₹1 = CA$0.01547; US$1 = CA$1.4347`): every price is then also shown in Canadian
+  dollars, and US dollar quotes in rupees too. Add a newer line, or change this one, to update the rate; no commit needed.
+  `Step`, `Customer action` and `Our action` are for the team only and are never published.
 - **Meetings** come from the tab `Meetings` in the contract manufacturer tracker, one row per meeting the customer takes part in:
   `Date | Start (IST) | End (IST) | With | Topic | Join link | Status`. Times are India time; an end before the start is the next day.
   Status: Confirmed, To be confirmed or Cancelled. The page shows India time and the customer's own (`zone` in the config), and moves a
