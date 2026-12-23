@@ -28,8 +28,8 @@ const log = (...a) => console.log(...a);
 
 // Tabs read from each sheet.
 const TABS = {
-  cm: ['Manufacturers', 'Dryer sizing'],
-  rm: ['Suppliers', 'Spec limits', 'Requirement & cost'],
+  cm: ['Manufacturers', 'Dryer sizing', 'Portal log'],
+  rm: ['Suppliers', 'Spec limits', 'Requirement & cost', 'Portal log'],
   eq: ['Suppliers & RFQ', 'Equipment List'],
   hlt: ['Quotes in hand', 'Key dates'],
   fda: ['Exporters'],
@@ -489,6 +489,8 @@ function writeHistory(keys) {
 // here is reported and skipped: it never stops the team portal, and never publishes a partial file.
 const CKEYS = process.env.CUSTOMER_KEYS_FILE || join(ROOT, 'customer', 'keys.json');
 const COUT = process.env.CUSTOMER_DATA_FILE || join(ROOT, 'customer', 'data.json');
+const held = []; // notes held back for someone to read first
+let skipped = 0; // Portal log lines left out (no date, unknown type, hidden company ...)
 function customerData() {
   const cfg = JSON.parse(readFileSync(join(SRC, 'customer.config.json'), 'utf8'));
   const extras = new Map();
@@ -497,12 +499,31 @@ function customerData() {
     if (!t) continue;
     for (const r of t.body) {
       const mat = key === 'rm' ? str(cell(r, t.col('Material'))) : '';
-      extras.set(`${str(cell(r, t.col(name)))}|${mat}`, { note: str(cell(r, t.col('Customer note'))), hide: /^(hide|no)\b/i.test(str(cell(r, t.col('Customer view')))) });
+      const c = n => str(cell(r, t.col(n)));
+      extras.set(`${c(name)}|${mat}`, {
+        note: c('Customer note'), hide: /^(hide|no)\b/i.test(c('Customer view')),
+        person: c('Contact person'), phone: c('Phone'), email: c('Email'), act: c('Next action'), notes: c('Notes'),
+        fit: key === 'rm' ? c('Spec fit / concerns') : [c('Relevant experience'), c('Allergen exposure / risk') && `Allergens: ${c('Allergen exposure / risk')}`].filter(Boolean).join(' | '),
+      });
     }
   }
-  // Notes are read for dates only. "22 Dec 11:19 AM: ..." counts as 22 Dec here.
-  const dated = r => ({ ...r, ...flowOf(r.stage, [r.act, r.notes].map(t => t.replace(/(\d{1,2}\s+[A-Z][a-z]{2})[a-z]*,?\s+\d{1,2}:\d{2}\s*[AP]M(?:\s+IST)?\s*:/g, '$1:'))) });
-  return buildCustomer({ cm: cm.rows.map(dated), rm: rm.rows.map(dated), extras, showPrices: cfg.showPrices === true });
+  // "Portal log": the dated history written for the customer, one tab in each of the two trackers.
+  const lines = [], holdWords = [];
+  held.length = 0;
+  for (const key of ['cm', 'rm']) {
+    const t = table(books[key]?.tabs?.['Portal log'] || [], ['Date', 'Company', 'Type']);
+    if (!t) continue;
+    for (const r of t.body) {
+      const c = n => str(cell(r, t.col(n)));
+      if (/^hold words/i.test(c('Type'))) { holdWords.push(...c('Update').split(',').map(x => x.trim()).filter(Boolean)); continue; }
+      lines.push({ d: toISO(cell(r, t.col('Date'))), v: key, co: c('Company'), mat: c('Material'), type: c('Type'), u: c('Update'), l: c('Link') });
+    }
+  }
+  const data = buildCustomer({ cm: cm.rows, rm: rm.rows, extras, showPrices: cfg.showPrices === true, log: lines, today: TODAY, banned: Object.values(SHEETS),
+    showNotes: cfg.showNotes === true, holdWords, held,
+    trackers: cfg.showTrackers === true ? { cm: links.cm, rm: links.rm } : {} });
+  skipped = lines.length - data.log.length - (data.sheet ? 1 : 0) - (data.folder ? 1 : 0);
+  return data;
 }
 function publishCustomer() {
   if (!existsSync(CKEYS)) { log('Customer portal: no logins yet, skipped.'); return; }
@@ -511,9 +532,10 @@ function publishCustomer() {
   if (old && old.h === ch && old.kid === ck.kid) { log('Customer portal: no change.'); return; }
   const at = NOW.toISOString();
   writeFileSync(COUT, JSON.stringify({ v: 2, kid: ck.kid, h: ch, at, box: sealForTeam(ck.pub, Buffer.from(JSON.stringify({ ...data, asOf: at }))) }) + '\n');
-  log(`Customer portal: customer/data.json updated (${data.cm.length} + ${data.rm.length} rows).`);
+  log(`Customer portal: customer/data.json updated (${data.cm.length} + ${data.rm.length} rows, ${data.log.length} history lines${skipped > 0 ? `, ${skipped} lines left out: check their date and type` : ''}).`);
 }
 
+if (argv.includes('--held')) { customerData(); console.log(held.join('\n') || 'No notes are held back.'); process.exit(0); }
 if (argv.includes('--print-customer')) { console.log(JSON.stringify(customerData(), null, 1)); process.exit(0); }
 if (argv.includes('--print')) { console.log(JSON.stringify(status, null, 1)); process.exit(0); }
 log(`Read ${Object.keys(books).length} sheets: ${cm.rows.length} + ${rm.rows.length} + ${eq.rows.length} + ${fda.rows.length} rows.`);

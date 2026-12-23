@@ -39,11 +39,22 @@ working once the refresh runs.
 A separate page for a customer, with its own key, logins and data file. A customer login cannot open the
 team's data: `customer/data.json` never contains it.
 
-- **What it shows**: Raw materials and Contract manufacturing, and an overview worked out from those two.
-- **What it may contain** is an allow-list in `portal-src/customer.mjs`: company, location, supplier type, certifications,
-  dryer capacity, status, last contact date, date of the latest reply and, if switched on, quoted prices. Notes, next actions, concerns, due dates,
-  contacts and costs are never copied. A check before every publish stops it if anything else appears.
-- **Prices**: `"showPrices"` in `portal-src/customer.config.json`, `true` or `false`. Commit and push to apply.
+- **What it shows**: Home, Weekly updates (Tuesday to Monday, past weeks included), Raw materials and Contract
+  manufacturing. Only the raw material and contract manufacturer trackers are read; the cost tabs and all other trackers are not.
+- **The history** comes from the tab `Portal log` in each of the two trackers, one line per event, with the columns
+  `Date | Company | Material | Type | Update | Link`. Company and Material are spelled as in the main tab.
+  Types: Enquiry sent, Follow-up sent, Reply received, Quote received, COA received, Sample, Meeting, Agreement, Trial, Milestone,
+  Closed, Not reached, Planned (still to come), Week summary (one or two sentences, dated any day of that week),
+  Quotation sheet and COA folder (their address goes in Link). A line without a known type or a date is left out, and the Action log says how many.
+  Link takes only Google Drive or Docs addresses.
+- **Counts** have one definition, set in `portal-src/customer.mjs`: contacted = an enquiry reached the company, closed ones included;
+  replied = they answered at least once; quoted = they gave a price.
+- **Switches** in `portal-src/customer.config.json`, `true` or `false`; commit and push to apply:
+  `showPrices` (prices and document links), `showNotes` (contacts, our assessment, working notes),
+  `showTrackers` (links to the two trackers; the reader also needs access in Google Drive).
+- **Notes held back**: a `Portal log` line of type `Hold words` lists words, separated by commas. A working note with one of
+  them is not published until the line is changed. `node portal-src/refresh.mjs --fixture sheets-copy.json --held` lists those notes.
+- **What the file may contain** is an allow-list in `portal-src/customer.mjs`. A check before every publish stops it if anything else appears.
 - **Optional tracker columns** (add them to the Manufacturers or Suppliers tab if wanted): `Customer note`, one line shown to
   the customer as typed; `Customer view`, type `Hide` to keep a row out.
 - **Logins**: list people in `portal-src/customer-members.json` (never committed), as `[{"name": "Full Name · Company", "email": "..."}]`.
