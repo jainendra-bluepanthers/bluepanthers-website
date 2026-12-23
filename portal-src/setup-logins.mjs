@@ -5,6 +5,7 @@
 //   node portal-src/setup-logins.mjs --reset EMAIL      give someone a new password
 //   node portal-src/setup-logins.mjs --new-key          start over: new team key, everyone gets a password again
 //   add --customer to any of these                      logins for the customer portal (customer-members.json)
+//   --customer ID                                       a second or later customer, by its id in customer.config.json
 //
 // members.json (this folder, never committed) lists who has a login: [{"name": "...", "email": "..."}].
 // Passwords are typed here (hidden) or made for you, and shown only in this terminal.
@@ -24,12 +25,15 @@ const AREA = CUSTOMER ? 'customer' : 'portal', LIST = CUSTOMER ? 'customer-membe
 const KEYS = process.env.PORTAL_KEYS_FILE || join(ROOT, AREA, 'keys.json');
 const MEMBERS = process.env.PORTAL_MEMBERS_FILE || join(SRC, LIST);
 const MIN_LEN = 12;
+// Several customers share one page. Each has its own key and its own part of keys.json, so a login opens
+// one customer's data only. The first customer has no id; in the list, others carry "customer": "ID".
+const CID = (CUSTOMER && process.argv[process.argv.indexOf('--customer') + 1] || '').replace(/^--.*/, '');
 
 const argv = process.argv.slice(2);
 const flag = f => argv.includes(f);
 const resets = argv.flatMap((a, i) => (a === '--reset' && argv[i + 1] ? [argv[i + 1].trim().toLowerCase()] : []));
 if (flag('--help') || flag('-h')) {
-  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 13).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
   process.exit(0);
 }
 
@@ -74,14 +78,22 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = randomI
 if (!existsSync(MEMBERS)) bye(`Missing ${MEMBERS}. Copy members.example.json to ${LIST} and list the team.`);
 let members;
 try { members = JSON.parse(readFileSync(MEMBERS, 'utf8')); } catch (e) { bye(`${LIST} is not valid JSON: ${e.message}`); }
+if (CID) {
+  const known = JSON.parse(readFileSync(join(SRC, 'customer.config.json'), 'utf8')).others || [];
+  if (!known.some(c => c.id === CID)) bye(`"${CID}" is not listed under "others" in customer.config.json.`);
+}
+const everyone = members;
+if (CUSTOMER) members = members.filter(m => String(m.customer || '') === CID);
 members = members.map(m => ({ name: String(m.name || '').trim(), email: String(m.email || '').trim().toLowerCase() }))
   .filter(m => m.email);
-if (!members.length) bye(`${LIST} lists nobody.`);
+if (!members.length) bye(`${LIST} lists nobody${CID ? ` for customer "${CID}"` : ''}.`);
 const bad = members.find(m => !m.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email));
 if (bad) bye(`Check this entry in ${LIST}: ${JSON.stringify(bad)}`);
-if (new Set(members.map(m => m.email)).size !== members.length) bye(`An email appears twice in ${LIST}.`);
+if (new Set(everyone.map(m => String(m.email).trim().toLowerCase())).size !== everyone.length) bye(`An email appears twice in ${LIST}.`);
 
-const old = existsSync(KEYS) ? JSON.parse(readFileSync(KEYS, 'utf8')) : null;
+const file = existsSync(KEYS) ? JSON.parse(readFileSync(KEYS, 'utf8')) : null;
+if (CID && !file) bye('Set up the first customer before this one.');
+const old = CID ? (file.more || []).find(x => x.p === CID) || null : file;
 const ids = new Map(members.map(m => [slotId(m.email), m]));
 const removed = old ? old.slots.filter(s => !ids.has(s.id)).length : 0;
 const unknownReset = resets.find(e => !members.some(m => m.email === e));
@@ -113,7 +125,9 @@ if (!old || removed || flag('--new-key')) {
 
 const slots = [...keep];
 for (const m of targets) slots.push(makeSlot(m.email, m.name, await choosePassword(m), priv));
-const out = { v: 2, iter: ITER, kid: kidOf(pub), pub, slots: shuffle(slots) };
+const part = { iter: ITER, kid: kidOf(pub), pub, slots: shuffle(slots) };
+const out = CID ? { ...file, more: [...(file.more || []).filter(x => x.p !== CID), { p: CID, ...part }] }
+  : { v: 2, ...part, ...(file?.more ? { more: file.more } : {}) };
 writeFileSync(KEYS, JSON.stringify(out) + '\n');
 console.log(`\nSaved ${AREA}/keys.json (${slots.length} logins).`);
 console.log('Next: commit and push it. The status refresh re-encrypts the data for these logins within a few minutes.');

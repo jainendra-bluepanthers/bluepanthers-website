@@ -28,7 +28,7 @@ const log = (...a) => console.log(...a);
 
 // Tabs read from each sheet.
 const TABS = {
-  cm: ['Manufacturers', 'Dryer sizing', 'Portal log'],
+  cm: ['Manufacturers', 'Dryer sizing', 'Portal log', 'Meetings'],
   rm: ['Suppliers', 'Spec limits', 'Requirement & cost', 'Portal log'],
   eq: ['Suppliers & RFQ', 'Equipment List'],
   hlt: ['Quotes in hand', 'Key dates'],
@@ -38,6 +38,15 @@ const TABS = {
 const OPTIONAL = new Set(['fda']);
 // Columns whose dropdown order sets the stage order (header name per tab).
 const STAGE_COL = { cm: ['Manufacturers', 'Stage'], rm: ['Suppliers', 'Stage'], eq: ['Suppliers & RFQ', 'Status'], fda: ['Exporters', 'Stage'] };
+
+// Customer portals (customer.config.json): the first uses the team's cm and rm trackers. Each one under "others"
+// has an id and the names of its own two trackers in PORTAL_SHEETS; those never reach the team portal.
+const TEAM = Object.keys(TABS);
+const CFG = JSON.parse(readFileSync(join(SRC, 'customer.config.json'), 'utf8'));
+for (const c of CFG.others || []) for (const v of ['cm', 'rm']) {
+  if (!c[v] || TEAM.includes(c[v])) continue;
+  TABS[c[v]] = TABS[v]; STAGE_COL[c[v]] = STAGE_COL[v]; OPTIONAL.add(c[v]);
+}
 
 // ---------------------------------------------------------------- reading
 let SHEETS = {};
@@ -462,7 +471,7 @@ const summary = {
   fda: `${fda.rows.length} food exporters on the list: ${fda.rows.filter(r => !/^(not contacted|drafted)$/i.test(r.stage)).length} emailed, `
     + `${fda.rows.filter(r => /^(replied|call booked|scoping|proposal sent|won)$/i.test(r.stage)).length} in conversation, ${fda.rows.filter(r => /^won$/i.test(r.stage)).length} won.`,
 };
-const links = FIXTURE ? {} : Object.fromEntries(Object.entries(SHEETS).map(([k, id]) => [k, `https://docs.google.com/spreadsheets/d/${id}/edit`]));
+const links = FIXTURE ? {} : Object.fromEntries(Object.entries(SHEETS).filter(([k]) => TEAM.includes(k)).map(([k, id]) => [k, `https://docs.google.com/spreadsheets/d/${id}/edit`]));
 
 const status = {
   cm: cm.rows, rm: rm.rows, eq: eq.rows, fda: fda.rows, packages: eq.packages, quotes: hl.quotes, key: hl.key,
@@ -490,12 +499,15 @@ function writeHistory(keys) {
 const CKEYS = process.env.CUSTOMER_KEYS_FILE || join(ROOT, 'customer', 'keys.json');
 const COUT = process.env.CUSTOMER_DATA_FILE || join(ROOT, 'customer', 'data.json');
 const held = []; // notes held back for someone to read first
-let skipped = 0; // Portal log lines left out (no date, unknown type, hidden company ...)
-function customerData() {
-  const cfg = JSON.parse(readFileSync(join(SRC, 'customer.config.json'), 'utf8'));
+const sheetUrl = k => (SHEETS[k] ? `https://docs.google.com/spreadsheets/d/${SHEETS[k]}/edit` : '');
+/** One customer's data. cfg: its entry in customer.config.json. left: Portal log lines left out (no date, unknown type ...). */
+function customerData(cfg = CFG) {
+  const src = { cm: cfg.cm || 'cm', rm: cfg.rm || 'rm' }, none = { tabs: {}, options: {} };
+  const own = { cm: src.cm === 'cm' ? cm : buildCM(books[src.cm] || none), rm: src.rm === 'rm' ? rm : buildRM(books[src.rm] || none) };
+  if (!own.cm.rows.length && !own.rm.rows.length) throw new Error('no rows found in its trackers');
   const extras = new Map();
   for (const [key, tab, name] of [['cm', 'Manufacturers', 'Company'], ['rm', 'Suppliers', 'Supplier']]) {
-    const t = table(books[key]?.tabs?.[tab] || [], [name, 'Stage']);
+    const t = table(books[src[key]]?.tabs?.[tab] || [], [name, 'Stage']);
     if (!t) continue;
     for (const r of t.body) {
       const mat = key === 'rm' ? str(cell(r, t.col('Material'))) : '';
@@ -511,7 +523,7 @@ function customerData() {
   const lines = [], holdWords = [];
   held.length = 0;
   for (const key of ['cm', 'rm']) {
-    const t = table(books[key]?.tabs?.['Portal log'] || [], ['Date', 'Company', 'Type']);
+    const t = table(books[src[key]]?.tabs?.['Portal log'] || [], ['Date', 'Company', 'Type']);
     if (!t) continue;
     for (const r of t.body) {
       const c = n => str(cell(r, t.col(n)));
@@ -519,24 +531,45 @@ function customerData() {
       lines.push({ d: toISO(cell(r, t.col('Date'))), v: key, co: c('Company'), mat: c('Material'), type: c('Type'), u: c('Update'), l: c('Link') });
     }
   }
-  const data = buildCustomer({ cm: cm.rows, rm: rm.rows, extras, showPrices: cfg.showPrices === true, log: lines, today: TODAY, banned: Object.values(SHEETS),
-    showNotes: cfg.showNotes === true, holdWords, held,
-    trackers: cfg.showTrackers === true ? { cm: links.cm, rm: links.rm } : {} });
-  skipped = lines.length - data.log.length - (data.sheet ? 1 : 0) - (data.folder ? 1 : 0);
-  return data;
+  // "Meetings" tab of the contract manufacturer tracker: the meetings this customer takes part in, times in India time.
+  const mt = table(books[src.cm]?.tabs?.Meetings || [], ['Date', 'Start', 'With', 'Topic']);
+  const meets = !mt ? [] : mt.body.map(r => {
+    const c = n => (mt.col(n) >= 0 ? cell(r, mt.col(n)) : '');
+    return { d: toISO(c('Date')), s: c('Start'), e: c('End'), w: str(c('With')), u: str(c('Topic')), l: str(c('Join link')), k: str(c('Status')) };
+  });
+  return buildCustomer({ cm: own.cm.rows, rm: own.rm.rows, extras, showPrices: cfg.showPrices === true, log: lines, today: TODAY, banned: Object.values(SHEETS),
+    showNotes: cfg.showNotes === true, showWorkingNotes: cfg.showWorkingNotes === true, holdWords, held, meets, zone: cfg.zone,
+    trackers: cfg.showTrackers === true ? { cm: sheetUrl(src.cm), rm: sheetUrl(src.rm) } : {} });
 }
+/** keys.json and data.json hold the first customer at the top level and the others under "more", each with its own key. */
 function publishCustomer() {
   if (!existsSync(CKEYS)) { log('Customer portal: no logins yet, skipped.'); return; }
-  const data = customerData(), ck = JSON.parse(readFileSync(CKEYS, 'utf8')), ch = sha256hex(JSON.stringify(data));
-  const old = existsSync(COUT) ? JSON.parse(readFileSync(COUT, 'utf8')) : null;
-  if (old && old.h === ch && old.kid === ck.kid) { log('Customer portal: no change.'); return; }
-  const at = NOW.toISOString();
-  writeFileSync(COUT, JSON.stringify({ v: 2, kid: ck.kid, h: ch, at, box: sealForTeam(ck.pub, Buffer.from(JSON.stringify({ ...data, asOf: at }))) }) + '\n');
-  log(`Customer portal: customer/data.json updated (${data.cm.length} + ${data.rm.length} rows, ${data.log.length} history lines${skipped > 0 ? `, ${skipped} lines left out: check their date and type` : ''}).`);
+  const K = JSON.parse(readFileSync(CKEYS, 'utf8')), old = existsSync(COUT) ? JSON.parse(readFileSync(COUT, 'utf8')) : null, at = NOW.toISOString();
+  let changed = false;
+  const seal = (cfg, keys, prev, name) => {
+    if (!keys) { log(`${name}: no logins yet, skipped.`); return prev; }
+    try {
+      const { data, left } = customerData(cfg), ch = sha256hex(JSON.stringify(data));
+      if (prev && prev.h === ch && prev.kid === keys.kid) { log(`${name}: no change.`); return prev; }
+      const part = { kid: keys.kid, h: ch, at, box: sealForTeam(keys.pub, Buffer.from(JSON.stringify({ ...data, asOf: at }))) };
+      changed = true;
+      log(`${name}: updated (${data.cm.length} + ${data.rm.length} rows, ${data.log.length} history lines${left > 0 ? `, ${left} lines left out: check their date and type` : ''}).`);
+      return part;
+    } catch (e) { console.log(`::warning::${name} not updated: ${e.message}`); return prev; }
+  };
+  const { v, more: _, ...first } = old || {};
+  const top = seal(CFG, K, old ? first : null, 'Customer portal');
+  const more = (CFG.others || []).map(c => {
+    const part = seal(c, (K.more || []).find(x => x.p === c.id), old?.more?.find(x => x.p === c.id), `Customer portal ${c.id}`);
+    return part && { ...part, p: c.id };
+  }).filter(Boolean);
+  if (more.length !== (old?.more || []).length) changed = true;
+  if (changed) writeFileSync(COUT, JSON.stringify({ v: 2, ...top, ...(more.length ? { more } : {}) }) + '\n');
 }
 
-if (argv.includes('--held')) { customerData(); console.log(held.join('\n') || 'No notes are held back.'); process.exit(0); }
-if (argv.includes('--print-customer')) { console.log(JSON.stringify(customerData(), null, 1)); process.exit(0); }
+const ONE = opt('--customer') ? (CFG.others || []).find(c => c.id === opt('--customer')) || fail('No such customer id in customer.config.json.') : CFG;
+if (argv.includes('--held')) { customerData(ONE); console.log(held.join('\n') || 'No notes are held back.'); process.exit(0); }
+if (argv.includes('--print-customer')) { console.log(JSON.stringify(customerData(ONE).data, null, 1)); process.exit(0); }
 if (argv.includes('--print')) { console.log(JSON.stringify(status, null, 1)); process.exit(0); }
 log(`Read ${Object.keys(books).length} sheets: ${cm.rows.length} + ${rm.rows.length} + ${eq.rows.length} + ${fda.rows.length} rows.`);
 try { publishCustomer(); } catch (e) { console.log(`::warning::Customer portal not updated: ${e.message}`); }

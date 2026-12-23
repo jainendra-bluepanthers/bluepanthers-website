@@ -39,18 +39,27 @@ working once the refresh runs.
 A separate page for a customer, with its own key, logins and data file. A customer login cannot open the
 team's data: `customer/data.json` never contains it.
 
-- **What it shows**: Home, Weekly updates (Tuesday to Monday, past weeks included), Raw materials and Contract
+- **What it shows**: Home, Plan and actions, Meetings, Weekly updates (Tuesday to Monday, past weeks included), Raw materials and Contract
   manufacturing. Only the raw material and contract manufacturer trackers are read; the cost tabs and all other trackers are not.
 - **The history** comes from the tab `Portal log` in each of the two trackers, one line per event, with the columns
   `Date | Company | Material | Type | Update | Link`. Company and Material are spelled as in the main tab.
-  Types: Enquiry sent, Follow-up sent, Reply received, Quote received, COA received, Sample, Meeting, Agreement, Trial, Milestone,
+  Types: Enquiry sent, Follow-up sent, Reply received, Quote received, Trial quote received (a price for a trial only), COA received, Sample, Meeting, Agreement, Trial, Milestone,
   Closed, Not reached, Planned (still to come), Week summary (one or two sentences, dated any day of that week),
   Quotation sheet and COA folder (their address goes in Link). A line without a known type or a date is left out, and the Action log says how many.
   Link takes only Google Drive or Docs addresses.
+- **Plan, actions and open points** are lines in the same tab, and are kept up to date by editing them:
+  `Step` (Date = target date), `Customer action` and `Our action` (Date = due date, may be empty), `Open point` (Company and Material as in
+  the main tab), `Assessment` (shown instead of our own remark on that company), `Requirement` (the customer's limits for a Material),
+  `Contact` (Company = name, Update = role, Link = email address). When something is finished, add the word `done` to its type
+  (`Step done`, `Customer action done`, `Our action done`) or write `Open point closed`; or delete the line.
+- **Meetings** come from the tab `Meetings` in the contract manufacturer tracker, one row per meeting the customer takes part in:
+  `Date | Start (IST) | End (IST) | With | Topic | Join link | Status`. Times are India time; an end before the start is the next day.
+  Status: Confirmed, To be confirmed or Cancelled. The page shows India time and the customer's own (`zone` in the config), and moves a
+  meeting to the past list when it ends. Join links: Google Meet, Teams or Zoom only. Leave out meetings the customer is not part of.
 - **Counts** have one definition, set in `portal-src/customer.mjs`: contacted = an enquiry reached the company, closed ones included;
   replied = they answered at least once; quoted = they gave a price.
 - **Switches** in `portal-src/customer.config.json`, `true` or `false`; commit and push to apply:
-  `showPrices` (prices and document links), `showNotes` (contacts, our assessment, working notes),
+  `showPrices` (prices and document links), `showNotes` (contacts, our assessment), `showWorkingNotes` (the raw notes from the tracker),
   `showTrackers` (links to the two trackers; the reader also needs access in Google Drive).
 - **Notes held back**: a `Portal log` line of type `Hold words` lists words, separated by commas. A working note with one of
   them is not published until the line is changed. `node portal-src/refresh.mjs --fixture sheets-copy.json --held` lists those notes.
@@ -61,7 +70,16 @@ team's data: `customer/data.json` never contains it.
   Run `node portal-src/setup-logins.mjs --customer`, then commit and push `customer/keys.json`. `--reset`, removing people and
   `--new-key` work as above. Old versions of `keys.json` and `data.json` stay in the public git history, so choose a strong password from the start:
   a later change does not protect data already published.
-- **Check what the customer would see**: `node portal-src/refresh.mjs --fixture sheets-copy.json --print-customer`.
+- **Another customer, same page and address**: each customer has its own key, and a login opens only that customer's data. The number of
+  customers and their ids are public, so use a neutral id such as `c2`, never a name.
+  1. Copy the two trackers for the new customer, empty the rows, and share them with the service account like the others.
+  2. Add their ids to the `PORTAL_SHEETS` secret, for example `"c2_cm"` and `"c2_rm"`.
+  3. In `customer.config.json` add `"others": [{"id": "c2", "cm": "c2_cm", "rm": "c2_rm", "showPrices": true, "showNotes": true,
+     "zone": {"id": "America/Toronto", "name": "Toronto"}}]`.
+  4. In `customer-members.json` add the person with `"customer": "c2"`, then run `node portal-src/setup-logins.mjs --customer c2`.
+  5. Commit and push `customer/keys.json` and `portal-src/customer.config.json`.
+- **Check what the customer would see**: `node portal-src/refresh.mjs --fixture sheets-copy.json --print-customer`
+  (add `--customer c2` for another customer).
 
 ## What the page reads from each sheet
 - Contract manufacturer tracker, tab Manufacturers: Tier (1 smaller toll dryers, 2 trials, 3 production-scale plants across India; shown production-scale first),

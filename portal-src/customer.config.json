@@ -1,1 +1,10 @@
-{"showPrices":true,"showNotes":true,"showTrackers":false}
+{
+  "showPrices": true,
+  "showNotes": true,
+  "showWorkingNotes": false,
+  "showTrackers": false,
+  "zone": {
+    "id": "America/Vancouver",
+    "name": "Vancouver"
+  }
+}
