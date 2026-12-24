@@ -163,12 +163,15 @@ function stageOrder(listed, seen) {
 // the last email out and the last reply in (from the dated notes), why it needs action, and a due date.
 // Rule agreed with the team: no reply after two follow-ups (three emails) = closed, "No response".
 const CHASE_DAYS = 5;
+// Notes may carry a time after the date: "22 Dec: ...", "22 Dec 10:14 PM: ...", "22 Dec 2026, 22:14 IST: ...".
+const TIME = String.raw`(?:,?\s+(?:(?:at\s+)?(?:\d{1,2}[:.]\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)(?:\s*IST)?|morning|afternoon|evening|night))?`;
+const NOTE_RE = new RegExp(String.raw`^(\d{1,2}\s+[A-Za-z]{3})[a-z]*(?:\s+\d{4})?${TIME}\s*:\s*(.+)$`, 'i');
 const hd = iso => (iso ? `${+iso.slice(8, 10)} ${'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((+iso.slice(5, 7) - 1) * 3, 3)}` : '');
 const CLOSED_RE = /^(rejected|no response|not interested|declined|closed)/i;
 const WIN_RE = /(trial|approved|contracted|ordered|won|nda signed|shortlisted|negotiated|sample approved)/i;
 const PRICED_RE = /(quote received|quoted|proposal sent|priced)/i;
 const TALK_RE = /(discussion|clarification|capability|replied|call booked|scoping|acknowledged|awaiting quote|in progress|sample received)/i;
-const TODO_RE = /^(identified|not contacted|drafted|draft ready|follow-up drafted)$/i;
+const TODO_RE = /^(identified|not contacted|drafted|draft ready|follow-up drafted|bounced)$/i;
 function flowOf(stage, texts, cols = [], extra = {}) {
   const ev = [...cols, ...texts.flatMap(t => textEvents(t))].filter(e => e.d && e.d <= TODAY);
   // A column date and a note date up to two days apart are the same email written down twice.
@@ -202,7 +205,7 @@ function flowOf(stage, texts, cols = [], extra = {}) {
   // The latest reply in words: the last "<date>: ..." note that reads as their reply.
   let inNote = '';
   for (const seg of texts.join(' | ').split('|')) {
-    const m = seg.trim().match(/^(\d{1,2}\s+[A-Za-z]{3})[a-z]*(?:\s+\d{4})?\s*:\s*(.+)$/);
+    const m = seg.trim().match(NOTE_RE);
     if (m && kindOf(m[2]) === 'reply') inNote = cut(`${m[1]}: ${m[2].trim()}`, 160);
   }
   return { state, auto, sentN, fu, lastOut, lastIn, inNote, silent, why, chaseDue: extra.due || '' };
@@ -369,13 +372,15 @@ const THEIRS = /\b(received|replied|acknowledg\w*|confirmed|apologi[sz]ed|promis
 const kindOf = desc => {
   const s = desc.toLowerCase();
   if (/not received|no reply|awaiting|drafted|reply by/.test(s) && !/\bsent\b/.test(s.replace(/reply by.*$/, ''))) return '';
-  if (THEIRS.test(s) && !/not received/.test(s)) return 'reply';
+  // "... SENT ..." in capitals is our own email, even when the rest of the note mentions a reply or a quote.
+  const ours = desc.search(/\bSENT\b/), theirs = desc.search(THEIRS);
+  if (theirs >= 0 && !/not received/.test(s) && !(ours >= 0 && ours <= theirs)) return 'reply';
   if (/\b(sent|resent|emailed)\b/.test(s)) return /follow|remind|chase|resen|again/.test(s) ? 'followup' : 'sent';
   return '';
 };
 function textEvents(text, ref) {
   const out = [];
-  const seg = new RegExp(`(?:^|[|;.]\\s*)(\\d{1,2}\\s+(?:${MON_RE})[a-z]*(?:\\s+\\d{4})?)\\s*:\\s*([^|]*)`, 'gi');
+  const seg = new RegExp(`(?:^|[|;.]\\s*)(\\d{1,2}\\s+(?:${MON_RE})[a-z]*(?:\\s+\\d{4})?)${TIME}\\s*:\\s*([^|]*)`, 'gi');
   for (const m of String(text || '').matchAll(seg)) {
     const d = toISO(m[1], ref), k = kindOf(m[2]);
     if (d && k) out.push({ d, k, quote: k === 'reply' && /quot|offer|proposal|price/i.test(m[2]) });
