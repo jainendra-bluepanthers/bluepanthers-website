@@ -24,44 +24,45 @@ COMPANY = "Blue Panthers Manufacturing Private Limited"
 EMAIL = "jainendra@bluepanthers.in"
 
 NAV = [
-    ("Plant & process", "/plant/", None),
     ("U.S. FDA filing", "/consulting/us-fda/", None),
     ("Process Authority", "/consulting/process-authority/", None),
-    ("Company", None, [
-        ("About", "/about/"),
-        ("Quality", "/quality/"),
-        ("Sustainability", "/sustainability/"),
-        ("Team", "/team/"),
-        ("Partner companies", "/partners/"),
-        ("Contact", "/contact/"),
-    ]),
-    ("Consulting", None, [
+    ("All services", None, [
         ("Consulting overview", "/consulting/"),
+        ("U.S. FDA filing", "/consulting/us-fda/"),
         ("Process Authority", "/consulting/process-authority/"),
         ("Food safety & validation", "/consulting/food-safety-validation/"),
         ("Regulatory & labelling", "/consulting/regulatory-labelling/"),
-        ("Product & process development", "/consulting/product-process-development/"),
         ("India · FSSAI", "/consulting/india-fssai/"),
-        ("United States · FDA", "/consulting/us-fda/"),
         ("Export markets", "/consulting/export-markets/"),
+        ("Product & process development", "/consulting/product-process-development/"),
         ("Engagement & fees", "/consulting/engagement/"),
-        ("Start a review", "/consulting/start/"),
+    ]),
+    ("Team", "/team/", None),
+    ("Company", None, [
+        ("About", "/about/"),
+        ("Group & partner companies", "/partners/"),
+        ("Plant & process", "/plant/"),
+        ("Quality", "/quality/"),
+        ("Sustainability", "/sustainability/"),
+        ("Contact", "/contact/"),
     ]),
 ]
 
 FOOTER_COLS = [
-    ("Manufacturing", [
+    ("Consulting", [
+        ("U.S. FDA filing", "/consulting/us-fda/"),
+        ("Process Authority", "/consulting/process-authority/"),
+        ("India · FSSAI", "/consulting/india-fssai/"),
+        ("Export markets", "/consulting/export-markets/"),
+        ("Engagement & fees", "/consulting/engagement/"),
+        ("All services", "/consulting/"),
+    ]),
+    ("Company", [
+        ("About", "/about/"),
+        ("Team", "/team/"),
         ("Plant & process", "/plant/"),
         ("Quality", "/quality/"),
         ("Sustainability", "/sustainability/"),
-    ]),
-    ("Consulting", [
-        ("Consulting overview", "/consulting/"),
-        ("Process Authority", "/consulting/process-authority/"),
-        ("India · FSSAI", "/consulting/india-fssai/"),
-        ("United States · FDA", "/consulting/us-fda/"),
-        ("Export markets", "/consulting/export-markets/"),
-        ("Start a review", "/consulting/start/"),
     ]),
 ]
 
@@ -105,25 +106,23 @@ def footer_html():
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <div class="mark">BP</div>
-        <h3>Blue Panthers India</h3>
-        <p>Value-added functional ingredients from Indian crops, made in Uttar Pradesh for food, beverage and nutrition brands in India and abroad.</p>
+        <h3>Blue Panthers</h3>
+        <p>U.S. FDA process filings, Process Authority review and food-safety compliance for Indian food processors.</p>
       </div>
       {cols}
       <div>
         <h4>Contact</h4>
         <ul>
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+          <li><a href="/consulting/start/">Start a review</a></li>
           <li><a href="/contact/">Contact form</a></li>
-          <li><a href="/about/">About us</a></li>
-          <li><a href="/team/">Team</a></li>
           <li>Uttar Pradesh, India<br>Consultations by appointment</li>
         </ul>
       </div>
     </div>
     <div class="footer-legal">
-      <p>{COMPANY} is an independent private company. Its services and activities are not provided by, endorsed by, or contracted through the University of British Columbia, the British Columbia Institute of Technology or any other institution with which its personnel may be affiliated. Institutional affiliations are biographical only.</p>
-      <p>© 2026 {COMPANY}. General information only; this website is not legal or regulatory advice. Engagements are governed by written terms.</p>
+      <p>{COMPANY} is a private company. Its services and activities are not provided by, endorsed by, or contracted through the University of British Columbia, the British Columbia Institute of Technology or any other institution with which its personnel may be affiliated. Institutional affiliations are biographical only.</p>
+      <p>© 2027 {COMPANY}. CIN U10799UP2026FTC255485. General information only; this website is not legal or regulatory advice. Engagements are governed by written terms.</p>
     </div>
   </div>
 </footer>"""
@@ -131,7 +130,7 @@ def footer_html():
 
 def page_html(meta, current):
     title = meta["title"]
-    full_title = "Blue Panthers India | Functional food ingredients from Indian crops" if current == "/" else f"{title} | Blue Panthers India"
+    full_title = "U.S. FDA FCE & SID filing for Indian food exporters | Blue Panthers" if current == "/" else f"{title} | Blue Panthers"
     desc = html.escape(meta["description"], quote=True)
     url = SITE + current
     return f"""<!doctype html>
@@ -154,7 +153,7 @@ def page_html(meta, current):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/site.css">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Organization","name":"{COMPANY}","alternateName":"Blue Panthers India","url":"{SITE}/","logo":"{SITE}/assets/img/logo.png","email":"{EMAIL}","address":{{"@type":"PostalAddress","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Organization","name":"{COMPANY}","alternateName":"Blue Panthers India","url":"{SITE}/","logo":"{SITE}/assets/img/logo.png","email":"{EMAIL}","description":"U.S. FDA process filings, Process Authority review and food-safety compliance for Indian food processors","parentOrganization":{{"@type":"Organization","name":"Blue Panthers Technology Inc.","url":"https://bluepanthers.ca/"}},"address":{{"@type":"PostalAddress","addressRegion":"Uttar Pradesh","addressCountry":"IN"}}}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -162,12 +161,12 @@ def page_html(meta, current):
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Blue Panthers India, home">
       <img src="/assets/img/logo.png" alt="" width="46" height="44">
-      <span class="brand-name"><strong>Blue Panthers</strong><small>Food Ingredients · India</small></span>
+      <span class="brand-name"><strong>Blue Panthers</strong><small>Manufacturing Private Limited</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
     <nav class="nav" id="nav" aria-label="Main">
       <ul>{nav_html(current)}</ul>
-      <a class="btn nav-cta" href="/contact/">Contact us</a>
+      <a class="btn nav-cta" href="/consulting/start/">Start a review</a>
     </nav>
   </div>
 </header>
