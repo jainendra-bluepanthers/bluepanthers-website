@@ -97,6 +97,12 @@ team's data: `customer/data.json` never contains it.
 - FDA exporter outreach tracker (vertical 4, revenue), tab Exporters: Company, Product for U.S., Contact, Stage, Needs,
   Last contact, Next action, Due, Owner, Notes.
 
+## Timesheet tab
+- Read only: hours by week and daily entries, from the tabs `Timesheet` and `Weekly summary` of the timesheet. Rates, amounts and
+  suggested hours are not published here.
+- Its address is in the overview tracker, tab `Portal sources` (`Key | Link`, key `time`). Share the timesheet, view only, with the
+  service account; until then the tab is hidden.
+
 ## Daily progress tab
 - Emails sent, replies received and quotes per day are rebuilt on every refresh from dates already in
   the sheets: the RFQ sent / Follow-up / Quote received columns, and notes written as

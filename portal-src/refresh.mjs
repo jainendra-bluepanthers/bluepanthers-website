@@ -5,7 +5,7 @@
 //
 // Runs in GitHub Actions (.github/workflows/portal-refresh.yml) every 15 minutes.
 //   GOOGLE_ACCESS_TOKEN  read-only Sheets token (from keyless Workload Identity sign-in)
-//   PORTAL_SHEETS        JSON {"cm": id, "rm": id, "eq": id, "hlt": id, "fda": id} (repository secret; fda optional)
+//   PORTAL_SHEETS        JSON {"cm": id, "rm": id, "eq": id, "hlt": id, "fda": id, "time": id} (repository secret; fda and time optional)
 // Local test without Google:  node portal-src/refresh.mjs --fixture sheets.json [--print]
 //
 // The repository is public: this file must stay generic. Names, prices and specs only ever
@@ -31,11 +31,12 @@ const TABS = {
   cm: ['Manufacturers', 'Dryer sizing', 'Portal log', 'Meetings'],
   rm: ['Suppliers', 'Spec limits', 'Requirement & cost', 'Portal log'],
   eq: ['Suppliers & RFQ', 'Equipment List'],
-  hlt: ['Quotes in hand', 'Key dates'],
+  hlt: ['Quotes in hand', 'Key dates', 'Portal sources'],
   fda: ['Exporters'],
+  time: ['Timesheet', 'Weekly summary'],
 };
 // Sheets that may be missing from PORTAL_SHEETS without failing the refresh.
-const OPTIONAL = new Set(['fda']);
+const OPTIONAL = new Set(['fda', 'time']);
 // Columns whose dropdown order sets the stage order (header name per tab).
 const STAGE_COL = { cm: ['Manufacturers', 'Stage'], rm: ['Suppliers', 'Stage'], eq: ['Suppliers & RFQ', 'Status'], fda: ['Exporters', 'Stage'] };
 
@@ -363,6 +364,21 @@ function buildHLT(book) {
   return { quotes, key };
 }
 
+// ---------------------------------------------------------------- timesheet
+// Tab "Timesheet": one line per piece of work. "Weekly summary": hours worked per week.
+// Only hours the person entered are read. Suggested hours, rates and amounts stay in the sheet.
+function buildTime(book) {
+  const t = table(book.tabs.Timesheet || [], ['Date', 'Scope', 'Work done', 'Hours']);
+  if (!t) return null;
+  const n2 = v => Math.round((num(v) || 0) * 100) / 100;
+  const rows = t.body.map(r => { const c = n => cell(r, t.col(n)); return { d: toISO(c('Date')), k: str(c('Scope')), u: str(c('Work done')), h: n2(c('Hours')) }; })
+    .filter(x => x.d).sort((a, b) => b.d.localeCompare(a.d));
+  const w = table(book.tabs['Weekly summary'] || [], ['Week starting', 'Hours worked']);
+  const weeks = !w ? [] : w.body.map(r => ({ d: toISO(cell(r, w.col('Week starting'))), h: n2(cell(r, w.col('Hours worked'))) }))
+    .filter(x => x.d && x.d <= TODAY).sort((a, b) => b.d.localeCompare(a.d));
+  return { rows, weeks };
+}
+
 // ---------------------------------------------------------------- daily progress (outreach and quotes by date)
 // Rebuilt on every run from dates already in the sheets: the RFQ sent / Follow-up / Quote received
 // columns, and notes written as "27 Nov: follow-up sent" or "Enquiry sent 25 Nov". Only daily counts
@@ -430,6 +446,18 @@ else {
     try { books[k] = await readBook(k); } catch (e) { if (OPTIONAL.has(k)) log(`warning: could not read optional "${k}" sheet`); else fail(`Could not read the "${k}" sheet: ${e.message}`); }
   }
 }
+// The timesheet may be named in the overview sheet (tab "Portal sources": Key | Link) instead of the secret.
+if (!FIXTURE && !SHEETS.time) {
+  const t = table(books.hlt?.tabs?.['Portal sources'] || [], ['Key', 'Link']);
+  const row = t && t.body.find(r => norm(cell(r, t.col('Key'))) === 'time');
+  const id = row && (str(cell(row, t.col('Link'))).match(/\/spreadsheets\/d\/([\w-]{20,})/) || [])[1];
+  if (id) {
+    if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${id}`);
+    SHEETS.time = id;
+    try { books.time = await readBook('time'); } catch { log('warning: could not read the timesheet: is it shared (view only) with the portal reader account?'); }
+  }
+}
+const time = books.time ? buildTime(books.time) : null;
 const cm = buildCM(books.cm || { tabs: {}, options: {} });
 const rm = buildRM(books.rm || { tabs: {}, options: {} });
 const eq = buildEQ(books.eq || { tabs: {}, options: {} });
@@ -483,6 +511,7 @@ const status = {
   stages: { cm: cm.stages, rm: rm.stages, eq: eq.stages, fda: fda.stages }, notes: { cm: cm.note, rm: rm.cost }, spec: rm.spec,
   summary, links,
   progress: { activity, priced: pricedDates, pkgTotal: eq.packages.length },
+  ...(time ? { time } : {}),
 };
 const h = sha256hex(JSON.stringify(status));
 

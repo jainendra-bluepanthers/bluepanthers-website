@@ -278,12 +278,13 @@ const NAME={cm:'Contract manufacturing',rm:'Raw materials',eq:'Plant equipment',
 const VS=()=>['cm','rm','eq'].concat(S&&S.fda?['fda']:[]);
 const ALL=()=>VS().flatMap(v=>(S[v]||[]).map(r=>({...r,v})));
 const EYE={cm:'VERTICAL 1',rm:'VERTICAL 2',eq:'VERTICAL 3',fda:'VERTICAL 4'};
-const VIEWS={overview:'Overview',progress:'Daily progress',cm:NAME.cm,rm:NAME.rm,eq:NAME.eq,fda:NAME.fda,dates:'Action list'};
+const VIEWS={overview:'Overview',progress:'Daily progress',cm:NAME.cm,rm:NAME.rm,eq:NAME.eq,fda:NAME.fda,dates:'Action list',time:'Timesheet'};
 const SUB={overview:'Where we are across our verticals, read from our tracker sheets.',
   fda:'Indian food exporters we are approaching for U.S. FDA facility registration, process filings and Process Authority work.',
   cm:'Food plants across India that can make our product on contract until our own plant is ready.',
   rm:'Suppliers for each raw material and the 25 kg bags, checked against our spec and priced delivered Bangalore.',
   eq:'RFQs for our own plant: who has quoted, what is pending, and how quotes compare with the budget.',
+  time:'Hours worked, by week and by day, read from our timesheet.',
   dates:'Everything that needs a follow-up, everyone we are waiting on, and the key dates.',
   progress:'Day by day: emails out, replies in, quotes in hand and how each pipeline is moving. Built from the dates written in the tracker sheets.'};
 const stg=v=>S.stages&&S.stages[v]&&S.stages[v].length?S.stages[v]:[...new Set(S[v].map(r=>r.stage))];
@@ -505,14 +506,19 @@ function vProgress(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-range]');if(b&&S){RANGE=b.dataset.range;render(true)}});
 }
 
+/* ---------- timesheet (read only) */
+function vTime(){const T=S.time,hr=n=>String(Math.round(n*100)/100);
+  return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Hours by week</h2><span class="ey">MONDAY TO SUNDAY</span></div><div class="tw"><table><thead><tr><th>Week</th><th class="r">Hours</th></tr></thead><tbody>${T.weeks.map(w=>`<tr><td class="nw"><b>${fmt(w.d)} to ${fmt(addD(w.d,6))}</b></td><td class="r"><b>${hr(w.h)}</b></td></tr>`).join('')||'<tr><td colspan="2">No hours yet.</td></tr>'}</tbody></table></div></section>
+  <section class="card"><div class="ch"><h2>Daily entries</h2></div><div class="tw"><table><thead><tr><th>Date</th><th>Work done</th><th class="r">Hours</th></tr></thead><tbody>${T.rows.map(r=>`<tr><td class="nw">${fmt(r.d)}</td><td>${esc(r.u)}<small>${esc(r.k)}</small></td><td class="r nw">${r.h?`<b>${hr(r.h)}</b>`:'<span style="color:var(--muted)">To confirm</span>'}</td></tr>`).join('')||'<tr><td colspan="3">No entries yet.</td></tr>'}</tbody></table></div>${S.links&&S.links.time?`<div class="note"><a href="${esc(S.links.time)}" target="_blank" rel="noopener">Open the timesheet</a></div>`:''}</section>`}
+
 function draw(){const t={cm:tCM,rm:tRM,eq:tEQ,fda:tFDA}[view];if(!t)return;const [n,h]=t();$('#tb').innerHTML=h;$('#ct').textContent=n+' shown'}
 function stamp(){const d=new Date(S.asOf);$('#asof').innerHTML=`Updated from the sheets ${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`}
 function render(keep){
   TODAY=today();
-  const h=location.hash.slice(1),v=VIEWS[h]&&(h!=='fda'||S.fda)?h:'overview';if(!keep||v!==view)F={q:'',st:''};view=v;
-  $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='fda'||S.fda).map(([k,l])=>{const n=VS().includes(k)?S[k].filter(isDue).length:0;return `<a href="#${k}" class="${k===view?'on':''}">${esc(l)}${n?`<span class="n" title="needs action now">${n}</span>`:''}</a>`}).join('');
+  const has=k=>!['fda','time'].includes(k)||!!S[k],h=location.hash.slice(1),v=VIEWS[h]&&has(h)?h:'overview';if(!keep||v!==view)F={q:'',st:''};view=v;
+  $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>has(k)).map(([k,l])=>{const n=VS().includes(k)?S[k].filter(isDue).length:0;return `<a href="#${k}" class="${k===view?'on':''}">${esc(l)}${n?`<span class="n" title="needs action now">${n}</span>`:''}</a>`}).join('');
   $('#title').textContent=VIEWS[view];$('#sub').textContent=SUB[view];stamp();
-  const y=window.scrollY;$('#view').innerHTML={overview:vOverview,progress:vProgress,cm:vCM,rm:vRM,eq:vEQ,fda:vFDA,dates:vDates}[view]();draw();clocks();if(view==='overview'&&!keep)countUp();window.scrollTo(0,keep?y:0);
+  const y=window.scrollY;$('#view').innerHTML={overview:vOverview,progress:vProgress,cm:vCM,rm:vRM,eq:vEQ,fda:vFDA,dates:vDates,time:vTime}[view]();draw();clocks();if(view==='overview'&&!keep)countUp();window.scrollTo(0,keep?y:0);
 }
 function shell(){$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Logged in as '+who}
 async function start(){
